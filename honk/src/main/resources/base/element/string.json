@@ -1,0 +1,96 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Meow!"
+    },
+    {
+      "name": "HonkAbility_desc",
+      "value": "Batch rename!"
+    },
+    {
+      "name": "HonkAbility_label",
+      "value": "BulkRenameow"
+    },
+    {
+      "name": "block_index",
+      "value": "Index"
+    },
+    {
+      "name": "block_text",
+      "value": "Text"
+    },
+    {
+      "name": "block_delete",
+      "value": "Delete Block"
+    },
+    {
+      "name": "add_file",
+      "value": "Add File"
+    },
+    {
+      "name": "rename",
+      "value": "Submit and Rename"
+    },
+    {
+      "name": "permission_reason_FILE_ACCESS_PERSIST",
+      "value": "Get permission to rename files."
+    },
+    {
+      "name": "select_directory",
+      "value": "Select Directory"
+    },
+    {
+      "name": "status_ready",
+      "value": "READY"
+    },
+    {
+      "name": "status_succeed",
+      "value": "OK"
+    },
+    {
+      "name": "status_unauthorized",
+      "value": "UNAUTHORIZED"
+    },
+    {
+      "name": "status_failed",
+      "value": "ERROR"
+    },
+    {
+      "name": "block_ext",
+      "value": "Extension"
+    },
+    {
+      "name": "block_index_change_to_start_with_zero",
+      "value": "Start from 0"
+    },
+    {
+      "name": "block_index_change_to_start_with_one",
+      "value": "Start from 1"
+    },
+    {
+      "name": "fail_duplicated",
+      "value": "Failed! Duplicated file names!"
+    },
+    {
+      "name": "block_bare_name",
+      "value": "Bare Name"
+    },
+    {
+      "name": "clear_all_files",
+      "value": "Clear List"
+    },
+    {
+      "name": "block_bare_name_case_original",
+      "value": "Original Case"
+    },
+    {
+      "name": "block_bare_name_case_upper",
+      "value": "Upper Case"
+    },
+    {
+      "name": "block_bare_name_case_lower",
+      "value": "Lower Case"
+    }
+  ]
+}

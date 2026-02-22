@@ -1,0 +1,65 @@
+{
+  "module": {
+    "name": "honk",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "HonkAbility",
+    "deviceTypes": [
+//      "phone",
+      "tablet",
+      "2in1"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "HonkAbility",
+        "srcEntry": "./ets/honkability/HonkAbility.ets",
+        "description": "$string:HonkAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:HonkAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "orientation": "auto_rotation_restricted",
+        "exported": true,
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "ohos.want.action.home"
+            ]
+          }
+        ]
+      }
+    ],
+    "extensionAbilities": [
+      {
+        "name": "HonkBackupAbility",
+        "srcEntry": "./ets/honkbackupability/HonkBackupAbility.ets",
+        "type": "backup",
+        "exported": false,
+        "metadata": [
+          {
+            "name": "ohos.extension.backup",
+            "resource": "$profile:backup_config"
+          }
+        ]
+      }
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.FILE_ACCESS_PERSIST",
+        "reason": "$string:permission_reason_FILE_ACCESS_PERSIST",
+        "usedScene": {
+          "when": "inuse",
+          "abilities": [
+            "HonkAbility"
+          ]
+        }
+      }
+    ]
+  }
+}

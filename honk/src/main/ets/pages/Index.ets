@@ -1,0 +1,112 @@
+import { defaultRoundedRadius, meowAvoid, meowFreeWindowModeStatus, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
+import { AppStorageV2 } from '@kit.ArkUI';
+import { meowMisc, submitRenameResult } from '../catstypicalframework/hosts/meowMisc';
+import NameBuilder from '../components/NameBuilder';
+import FilesList from '../components/FilesList';
+import { resource2String } from '../catstypicalframework/utils/resource';
+import lazy { fileDocumentPick2Path } from '../catstypicalframework/utils/storage';
+
+@Entry
+@ComponentV2
+struct Index {
+  @Local myMeowLayout: meowLayoutModeStatus = AppStorageV2.connect<meowLayoutModeStatus>(meowLayoutModeStatus)!;
+  @Local myMeowFreeWindowModeStatus: meowFreeWindowModeStatus = AppStorageV2.connect<meowFreeWindowModeStatus>(meowFreeWindowModeStatus)!;
+  @Local myMeowAvoid: meowAvoid = AppStorageV2.connect<meowAvoid>(meowAvoid)!;
+  @Local myMeowMisc: meowMisc = AppStorageV2.connect<meowMisc>(meowMisc, 'meowMisc', () => new meowMisc())!;
+  // Runtime
+  @Local renaming: boolean = false;
+  context: Context = this.getUIContext().getHostContext()!;
+
+  build() {
+    Stack() {
+      Column({ space: 10 }) {
+        Scroll() {
+          Row({ space: 8 }) {
+            Button(`󰀵 ${resource2String($r('app.string.add_file'), this.context)}`)
+              .backgroundColor($r('app.color.meow_brand'))
+              .onClick(() => {
+                fileDocumentPick2Path([], 233).then((r) => {
+                  if (r.succeed) {
+                    this.myMeowMisc.addFiles(r.sourcePaths!);
+                  }
+                })
+              })
+
+            Button(`󰀖 ${resource2String($r('app.string.clear_all_files'), this.context)}`)
+              .backgroundColor($r('app.color.meow_brand'))
+              .onClick(() => {
+                this.myMeowMisc.files = [];
+              })
+
+            // Button(`󰀄 ${resource2String($r('app.string.select_directory'), this.context)}`)
+            //   .backgroundColor($r('app.color.meow_brand'))
+            //   .onClick(() => {
+            //     pickDirectory(); // Select a folder
+            //   })
+
+            Button(`󰀓 ${resource2String($r('app.string.rename'), this.context)}`)
+              .enabled(!this.renaming)
+              .backgroundColor($r('app.color.meow_brand'))
+              .onClick(() => {
+                this.renaming = true;
+                this.myMeowMisc.submitRename().then((result) => {
+                  this.renaming = false;
+                  if (result == submitRenameResult.SUCCEED) {
+                    // OK
+                    this.toast($r('app.string.status_succeed'));
+                  } else if (result == submitRenameResult.DUPLICATED_NAME) {
+                    this.toast($r('app.string.fail_duplicated'));
+                  }
+                })
+              })
+          }
+        }
+        .padding(10)
+        .scrollBar(BarState.Off)
+        .align(Alignment.TopStart)
+        .edgeEffect(EdgeEffect.Spring)
+        .scrollable(ScrollDirection.Horizontal)
+        .borderRadius(defaultRoundedRadius)
+        .width('100%')
+        .borderWidth(1)
+        .borderColor($r('sys.color.comp_background_tertiary'))
+        .backgroundColor($r('app.color.blur_background'))
+        .shadow(ShadowStyle.OUTER_DEFAULT_SM)
+
+        NameBuilder()
+        FilesList()
+      } // Contents
+      .padding(this.myMeowAvoid)
+
+      if (this.myMeowFreeWindowModeStatus.on || this.myMeowLayout.wideMode) {
+        Text($r('app.string.HonkAbility_label'))
+          .padding(10) // Title
+      }
+
+    } // Base
+    .alignContent(Alignment.Top)
+    .useEffect(this.myMeowFreeWindowModeStatus.on, EffectType.WINDOW_EFFECT)
+    .height('100%')
+    .width('100%')
+    .onAreaChange((o, n) => {
+      if (o.width != n.width) {
+        this.myMeowLayout.width = n.width as number;
+        this.myMeowLayout.wideMode = this.myMeowLayout.width > 900;
+      }
+      if (o.height != n.height) {
+        this.myMeowLayout.height = n.height as number;
+      }
+    })
+  }
+
+  toast(msg: ResourceStr) {
+    try {
+      this.getUIContext().getPromptAction().showToast({
+        message: msg,
+        duration: 1000
+      });
+    } catch (e) {
+      console.log(`[MeowDictBundle] showToast failed: ${e}`);
+    }
+  }
+}

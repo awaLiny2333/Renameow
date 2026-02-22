@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\meowDUO\\.ohos\\config\\default_Renameow2_NymRqsUIvDe7Ku3jDiiU2M10p7ZRFMX8SBsgm02oXkg=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B6A7BC975DF3CFE276B67521FBECDC04875828A0969E735811FA97067817D20230780E31321C499",
+          "profile": "C:\\Users\\meowDUO\\.ohos\\config\\default_Renameow2_NymRqsUIvDe7Ku3jDiiU2M10p7ZRFMX8SBsgm02oXkg=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\meowDUO\\.ohos\\config\\default_Renameow2_NymRqsUIvDe7Ku3jDiiU2M10p7ZRFMX8SBsgm02oXkg=.p12",
+          "storePassword": "0000001B64EACD118C838FAB0C7E0B36792EC8E8866BEFE998DB8FC64B7F089FB40E81108262809F9E462E"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.0.2(22)",
+        "compatibleSdkVersion": "6.0.2(22)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "honk",
+      "srcPath": "./honk",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

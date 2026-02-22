@@ -1,0 +1,96 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "喵！"
+    },
+    {
+      "name": "HonkAbility_desc",
+      "value": "批量文件重命名！"
+    },
+    {
+      "name": "HonkAbility_label",
+      "value": "批量重命名喵"
+    },
+    {
+      "name": "block_index",
+      "value": "索引编号"
+    },
+    {
+      "name": "block_text",
+      "value": "文字"
+    },
+    {
+      "name": "block_delete",
+      "value": "删除块"
+    },
+    {
+      "name": "add_file",
+      "value": "添加文件"
+    },
+    {
+      "name": "rename",
+      "value": "提交重命名"
+    },
+    {
+      "name": "permission_reason_FILE_ACCESS_PERSIST",
+      "value": "获取权限以重命名文件。"
+    },
+    {
+      "name": "select_directory",
+      "value": "选择目录"
+    },
+    {
+      "name": "status_ready",
+      "value": "准备完毕"
+    },
+    {
+      "name": "status_succeed",
+      "value": "成功"
+    },
+    {
+      "name": "status_unauthorized",
+      "value": "权限失败"
+    },
+    {
+      "name": "status_failed",
+      "value": "错误"
+    },
+    {
+      "name": "block_ext",
+      "value": "扩展名"
+    },
+    {
+      "name": "block_index_change_to_start_with_zero",
+      "value": "从 0 开始"
+    },
+    {
+      "name": "block_index_change_to_start_with_one",
+      "value": "从 1 开始"
+    },
+    {
+      "name": "fail_duplicated",
+      "value": "失败了！文件名有重复！"
+    },
+    {
+      "name": "block_bare_name",
+      "value": "文件名"
+    },
+    {
+      "name": "clear_all_files",
+      "value": "清空列表"
+    },
+    {
+      "name": "block_bare_name_case_original",
+      "value": "原大小写"
+    },
+    {
+      "name": "block_bare_name_case_upper",
+      "value": "全大写"
+    },
+    {
+      "name": "block_bare_name_case_lower",
+      "value": "全小写"
+    }
+  ]
+}
