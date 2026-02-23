@@ -5,6 +5,10 @@ export enum meowBlockType {
   BARE_NAME = 3,
   SIZE = 4,
   REGEX = 5,
+  MTIME = 6,
+  CTIME = 7,
+  MDATE = 8,
+  CDATE = 9,
 }
 
 export enum meowCaseMode {
@@ -32,7 +36,9 @@ export class meowNameBlock {
   @Trace regexSign: string = '';
   @Trace regexReplacePattern: string = '';
   // Info
-  static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT, meowBlockType.REGEX];
+  static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT, meowBlockType.REGEX, meowBlockType.MTIME, meowBlockType.CTIME];
+  static timeTypes = [meowBlockType.MTIME, meowBlockType.CTIME];
+  static dateTypes = [meowBlockType.MDATE, meowBlockType.CDATE];
 
   constructor(type: meowBlockType, text: string = '') {
     this.type = type;

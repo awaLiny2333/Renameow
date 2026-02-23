@@ -3,6 +3,7 @@ import { meowFile, meowFileStatus } from './meowFile';
 import { fileIo } from '@kit.CoreFileKit';
 import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
 import { addUnitsToSizeBytes, path_2_uri, pickDirectory } from '../catstypicalframework/utils/storage';
+import { Configuration } from '@kit.ArkUI';
 
 export enum submitRenameResult {
   SUCCEED = 0,
@@ -26,6 +27,8 @@ export class meowHonk {
   authorizedFolderUris: string[] = [];
 
   private buildOneFileName(fileIdx: number) {
+    const deviceLocale = `${Configuration.getLocale().language}-${Configuration.getLocale().countryOrRegion}`;
+    meow(`Device Locale: ${deviceLocale}`, 'buildOneFileName', meowLevel.INFO);
     let f = this.files[fileIdx];
     let newFileNameBlocks: string[] = [];
     for (let woof = 0; woof < this.blocks.length; woof++) {
@@ -66,6 +69,18 @@ export class meowHonk {
         } catch (e) {
           meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Failed: ${e}`, 'buildOneFileName', meowLevel.WARN);
         }
+      } else if (b.type == meowBlockType.MTIME) {
+        const d = new Date(f.fileStat!.mtime * 1000);
+        thisPart = d.toLocaleTimeString(deviceLocale).replaceAll(/[: ]/g, b.connector);
+      } else if (b.type == meowBlockType.CTIME) {
+        const d = new Date(f.fileStat!.ctime * 1000);
+        thisPart = d.toLocaleTimeString(deviceLocale).replaceAll(/[: ]/g, b.connector);
+      } else if (b.type == meowBlockType.MDATE) {
+        const d = new Date(f.fileStat!.mtime * 1000);
+        thisPart = d.toLocaleDateString(deviceLocale).replaceAll(/[/]/g, b.connector);
+      } else if (b.type == meowBlockType.CDATE) {
+        const d = new Date(f.fileStat!.ctime * 1000);
+        thisPart = d.toLocaleDateString(deviceLocale).replaceAll(/[/]/g, b.connector);
       }
       // Text case
       thisPart = meowHonk.addCase(thisPart, b.caseMode);
@@ -76,7 +91,13 @@ export class meowHonk {
 
   refresh() {
     for (let index = 0; index < this.files.length; index++) {
-      this.files[index].resultName = this.buildOneFileName(index);
+      let resultName = '';
+      try {
+        resultName = this.buildOneFileName(index);
+      } catch (e) {
+        meow(`resultName = this.buildOneFileName(${index}); Failed: ${e}`, 'meowHonk][refresh', meowLevel.ERROR);
+      }
+      this.files[index].resultName = resultName;
     }
   }
 

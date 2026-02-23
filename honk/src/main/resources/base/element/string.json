@@ -186,7 +186,7 @@
     },
     {
       "name": "block_menu_common_regex_date",
-      "value": "Date"
+      "value": "Date (YMD)"
     },
     {
       "name": "block_index_start",
@@ -203,6 +203,30 @@
     {
       "name": "block_basics",
       "value": "Fundamental Blocks"
+    },
+    {
+      "name": "block_last_modification_time",
+      "value": "Time Modified"
+    },
+    {
+      "name": "block_creation_time",
+      "value": "Time Created"
+    },
+    {
+      "name": "block_last_modification_date",
+      "value": "Date Modified"
+    },
+    {
+      "name": "block_creation_date",
+      "value": "Date Created"
+    },
+    {
+      "name": "block_menu_common_regex_date_mdy",
+      "value": "Date (MDY / DMY)"
+    },
+    {
+      "name": "block_duplicate",
+      "value": "Duplicate Block"
     }
   ]
 }

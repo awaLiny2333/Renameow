@@ -22,7 +22,7 @@
     },
     {
       "name": "block_delete",
-      "value": "删除块"
+      "value": "删除积木"
     },
     {
       "name": "add_file",
@@ -186,7 +186,7 @@
     },
     {
       "name": "block_menu_common_regex_date",
-      "value": "日期"
+      "value": "日期（年月日）"
     },
     {
       "name": "block_index_start",
@@ -203,6 +203,30 @@
     {
       "name": "block_basics",
       "value": "基本积木"
+    },
+    {
+      "name": "block_last_modification_time",
+      "value": "修改时间"
+    },
+    {
+      "name": "block_creation_time",
+      "value": "创建时间"
+    },
+    {
+      "name": "block_last_modification_date",
+      "value": "修改日期"
+    },
+    {
+      "name": "block_creation_date",
+      "value": "创建日期"
+    },
+    {
+      "name": "block_menu_common_regex_date_mdy",
+      "value": "日期（月日年／日月年）"
+    },
+    {
+      "name": "block_duplicate",
+      "value": "复制积木"
     }
   ]
 }
