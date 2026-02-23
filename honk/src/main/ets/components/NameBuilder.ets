@@ -152,15 +152,12 @@ struct NameBlock {
     .borderColor($r('sys.color.comp_background_tertiary'))
     .backgroundColor(this.obj.item.type == meowBlockType.TEXT ? $r('app.color.blur_background') : $r('app.color.meow_sub'))
     .shadow(ShadowStyle.OUTER_DEFAULT_SM)
-    .gesture(
-      LongPressGesture({ repeat: true })
-        .onAction(() => {
-          this.isMenu = false;
-          setTimeout(() => {
-            this.isMenu = true;
-          }, 10);
-        })
-    )
+    .onClick(()=>{
+      this.isMenu = false;
+      setTimeout(() => {
+        this.isMenu = true;
+      }, 10);
+    })
     .onMouse((e) => {
       if ((e.button == MouseButton.Right) && (e.action == MouseAction.Press)) {
         this.isMenu = false;
