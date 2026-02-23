@@ -127,6 +127,30 @@
     {
       "name": "connector_placeholder",
       "value": "(Connector)"
+    },
+    {
+      "name": "block_regex",
+      "value": "Regex"
+    },
+    {
+      "name": "block_regex_placeholder",
+      "value": "(Expression)"
+    },
+    {
+      "name": "block_regex_sign_placeholder",
+      "value": "(Sign)"
+    },
+    {
+      "name": "block_regex_replace",
+      "value": "Replace As"
+    },
+    {
+      "name": "block_regex_replace_placeholder",
+      "value": "(Replace Pattern)"
+    },
+    {
+      "name": "block_regex_match",
+      "value": "Match"
     }
   ]
 }

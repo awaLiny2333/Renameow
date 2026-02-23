@@ -15,10 +15,10 @@ export class meowHonk {
   // App
   @Trace blocks: meowNameBlock[] = [
     new meowNameBlock(meowBlockType.INDEX),
-    new meowNameBlock(meowBlockType.TEXT, '_'),
-    new meowNameBlock(meowBlockType.BARE_NAME),
-    new meowNameBlock(meowBlockType.TEXT, '_'),
-    new meowNameBlock(meowBlockType.SIZE),
+    // new meowNameBlock(meowBlockType.TEXT, '_'),
+    // new meowNameBlock(meowBlockType.BARE_NAME),
+    // new meowNameBlock(meowBlockType.TEXT, '_'),
+    // new meowNameBlock(meowBlockType.SIZE),
     new meowNameBlock(meowBlockType.TEXT, '.'),
     new meowNameBlock(meowBlockType.EXT)
   ];
@@ -26,6 +26,7 @@ export class meowHonk {
   authorizedFolderUris: string[] = [];
 
   private buildOneFileName(fileIdx: number) {
+    let f = this.files[fileIdx];
     let newFileNameBlocks: string[] = [];
     for (let woof = 0; woof < this.blocks.length; woof++) {
       const b = this.blocks[woof];
@@ -40,13 +41,35 @@ export class meowHonk {
           thisPart = (fileIdx + 1).toString();
         }
       } else if (b.type == meowBlockType.EXT) {
-        thisPart = this.files[fileIdx].originalExtensionName;
+        thisPart = f.originalExtensionName;
       } else if (b.type == meowBlockType.BARE_NAME) {
-        thisPart = this.files[fileIdx].originalBareName;
+        thisPart = f.originalBareName;
       } else if (b.type == meowBlockType.SIZE) {
-        const fSize = this.files[fileIdx].fileStat?.size || -1;
+        const fSize = f.fileStat?.size || -1;
         const useDecimal = b.dataMode == meowDataMode.BYTES_1000;
         thisPart = addUnitsToSizeBytes(fSize, useDecimal, b.dataDecimalPlaces, b.connector);
+      } else if (b.type == meowBlockType.REGEX) {
+        const sign = b.regexSign;
+        const exp = b.textContent;
+        try {
+          // Match mode
+          const matchResult = f.originalFullName.match(new RegExp(exp, sign));
+          if (matchResult) {
+            thisPart = matchResult[0];
+          }
+
+          if (b.regexIsReplaceMode) {
+            // Replace mode
+            const formatted = thisPart.replace(new RegExp(exp, sign), b.regexReplacePattern);
+            thisPart = formatted;
+            meow(`const formatted = "${thisPart}".replace(new RegExp("${exp}", "${sign}"), "${b.regexReplacePattern}"); Result is ${formatted}`, 'buildOneFileName', meowLevel.INFO);
+          } else {
+            meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Result is ${matchResult}`, 'buildOneFileName', meowLevel.INFO);
+          }
+
+        } catch (e) {
+          meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Failed: ${e}`, 'buildOneFileName', meowLevel.WARN);
+        }
       }
       // Text case
       thisPart = meowHonk.addCase(thisPart, b.caseMode);

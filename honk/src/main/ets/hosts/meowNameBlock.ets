@@ -27,6 +27,9 @@ export class meowNameBlock {
   @Trace dataMode: meowDataMode = meowDataMode.BYTES_1000;
   @Trace dataDecimalPlaces: number = 2;
   @Trace connector: string = '';
+  @Trace regexIsReplaceMode: boolean = false;
+  @Trace regexSign: string = 'g';
+  @Trace regexReplacePattern: string = '';
   // Info
   static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT];
 

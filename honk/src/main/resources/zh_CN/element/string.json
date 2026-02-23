@@ -127,6 +127,30 @@
     {
       "name": "connector_placeholder",
       "value": "(连接符)"
+    },
+    {
+      "name": "block_regex",
+      "value": "正则"
+    },
+    {
+      "name": "block_regex_placeholder",
+      "value": "(表达式)"
+    },
+    {
+      "name": "block_regex_sign_placeholder",
+      "value": "(修饰符)"
+    },
+    {
+      "name": "block_regex_replace",
+      "value": "替换为"
+    },
+    {
+      "name": "block_regex_replace_placeholder",
+      "value": "(替换格式)"
+    },
+    {
+      "name": "block_regex_match",
+      "value": "匹配"
     }
   ]
 }
