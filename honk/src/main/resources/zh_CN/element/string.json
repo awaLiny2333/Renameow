@@ -91,6 +91,10 @@
     {
       "name": "block_bare_name_case_lower",
       "value": "全小写"
+    },
+    {
+      "name": "executed",
+      "value": "已提交"
     }
   ]
 }

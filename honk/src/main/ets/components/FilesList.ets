@@ -39,7 +39,7 @@ struct FilesList {
 
   @Builder
   fileDeleteBuilder(idx: number) {
-    Text('  󰀁  ')
+    Text('　　󰀁　　')
       .padding(8)
       .height('100%')
       .onClick(() => {

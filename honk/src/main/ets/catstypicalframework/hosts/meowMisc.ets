@@ -27,7 +27,8 @@ export class meowMisc {
     let newFileNameBlocks: string[] = [];
     for (let woof = 0; woof < this.blocks.length; woof++) {
       const b = this.blocks[woof];
-      let thisPart: string;
+      let thisPart: string = '';
+      // Put this part
       if (b.type == meowBlockType.TEXT) {
         thisPart = b.textContent;
       } else if (b.type == meowBlockType.INDEX) {
@@ -39,13 +40,15 @@ export class meowMisc {
       } else if (b.type == meowBlockType.EXT) {
         thisPart = this.files[fileIdx].originalExtensionName;
       } else if (b.type == meowBlockType.BARE_NAME) {
-        if (b.bareNameCaseMode == bareNameCase.ORIGINAL) {
-          thisPart = this.files[fileIdx].originalBareName;
-        } else if (b.bareNameCaseMode == bareNameCase.UPPER) {
-          thisPart = this.files[fileIdx].originalBareName.toUpperCase();
-        } else if (b.bareNameCaseMode == bareNameCase.LOWER) {
-          thisPart = this.files[fileIdx].originalBareName.toLowerCase();
-        }
+        thisPart = this.files[fileIdx].originalBareName;
+      }
+      // Text case
+      if (b.caseMode == bareNameCase.ORIGINAL) {
+        thisPart = thisPart;
+      } else if (b.caseMode == bareNameCase.UPPER) {
+        thisPart = thisPart.toUpperCase();
+      } else if (b.caseMode == bareNameCase.LOWER) {
+        thisPart = thisPart.toLowerCase();
       }
       newFileNameBlocks.push(thisPart!);
     }
@@ -65,8 +68,9 @@ export class meowMisc {
     }
 
     // Authorization
-    for (let index = 0; index < this.files.length; index++) {
-      const folderUri = path_2_uri(this.files[index].folderPath);
+    const needFolders = getUniqueByResultName(this.files);
+    for (let index = 0; index < needFolders.length; index++) {
+      const folderUri = path_2_uri(needFolders[index]);
       if (!this.authorizedFolderUris.includes(folderUri)) {
         const result = await pickDirectory(folderUri);
         meow(`Asking for authorization in folder [${folderUri}], got [${result}] as result.`, 'submitRename', meowLevel.WARN);
@@ -159,4 +163,24 @@ function hasDuplicateResultName(arr: meowFile[]): boolean {
     seen.add(item.resultName);
   }
   return false;
+}
+
+/**
+ * 根据 folderPath 去重，返回新的不重复数组
+ * @param arr - meowFile 对象数组
+ * @returns 去重后的新数组
+ * @author DeepSeek Web @ Feb 23 2026
+ */
+function getUniqueByResultName(arr: meowFile[]): string[] {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+
+  for (const item of arr) {
+    if (!seen.has(item.folderPath)) {
+      seen.add(item.folderPath);
+      unique.push(item.folderPath);
+    }
+  }
+
+  return unique;
 }

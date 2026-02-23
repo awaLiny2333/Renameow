@@ -16,7 +16,9 @@ export class meowNameBlock {
   @Trace type: meowBlockType;
   @Trace textContent: string;
   @Trace indexStartFromZero: boolean = true;
-  @Trace bareNameCaseMode: bareNameCase = bareNameCase.ORIGINAL;
+  @Trace caseMode: bareNameCase = bareNameCase.ORIGINAL;
+  // Info
+  static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT];
 
   constructor(type: meowBlockType, text: string = '') {
     this.type = type;

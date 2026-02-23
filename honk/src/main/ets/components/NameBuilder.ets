@@ -134,11 +134,11 @@ struct NameBlock {
       } else if (this.obj.item.type == meowBlockType.EXT) {
         Text(`󰈈 ${resource2String($r('app.string.block_ext'), this.context)}`)
       } else if (this.obj.item.type == meowBlockType.BARE_NAME) {
-        if (this.obj.item.bareNameCaseMode == bareNameCase.ORIGINAL) {
+        if (this.obj.item.caseMode == bareNameCase.ORIGINAL) {
           Text(`󰁷 ${resource2String($r('app.string.block_bare_name'), this.context)}`)
-        } else if (this.obj.item.bareNameCaseMode == bareNameCase.UPPER) {
+        } else if (this.obj.item.caseMode == bareNameCase.UPPER) {
           Text(`󰁷 ${resource2String($r('app.string.block_bare_name'), this.context).toUpperCase()}`)
-        } else if (this.obj.item.bareNameCaseMode == bareNameCase.LOWER) {
+        } else if (this.obj.item.caseMode == bareNameCase.LOWER) {
           Text(`󰁷 ${resource2String($r('app.string.block_bare_name'), this.context).toLowerCase()}`)
         }
       }
@@ -152,7 +152,7 @@ struct NameBlock {
     .borderColor($r('sys.color.comp_background_tertiary'))
     .backgroundColor(this.obj.item.type == meowBlockType.TEXT ? $r('app.color.blur_background') : $r('app.color.meow_sub'))
     .shadow(ShadowStyle.OUTER_DEFAULT_SM)
-    .onClick(()=>{
+    .onClick(() => {
       this.isMenu = false;
       setTimeout(() => {
         this.isMenu = true;
@@ -179,7 +179,7 @@ struct NameBlock {
   contextMenuBuilder() {
     Column() {
       if (this.obj.item.type == meowBlockType.INDEX) {
-        Text(` 󰂸 ${resource2String($r('app.string.block_index_change_to_start_with_zero'), this.context)}`)
+        Text(`󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_zero'), this.context)}`)
           .onClick(() => {
             this.obj.item.indexStartFromZero = true;
             this.myMeowMisc.refresh();
@@ -187,7 +187,7 @@ struct NameBlock {
           .padding(8)
           .hoverEffect(HoverEffect.Highlight)
           .borderRadius(defaultMenuItemRadius)
-        Text(` 󰂸 ${resource2String($r('app.string.block_index_change_to_start_with_one'), this.context)}`)
+        Text(`󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_one'), this.context)}`)
           .onClick(() => {
             this.obj.item.indexStartFromZero = false;
             this.myMeowMisc.refresh();
@@ -197,26 +197,26 @@ struct NameBlock {
           .borderRadius(defaultMenuItemRadius)
       }
 
-      if (this.obj.item.type == meowBlockType.BARE_NAME) {
-        Text(` 󰁽 ${resource2String($r('app.string.block_bare_name_case_original'), this.context)}`)
+      if (meowNameBlock.textTypes.includes(this.obj.item.type)) {
+        Text(`󰁽  ${resource2String($r('app.string.block_bare_name_case_original'), this.context)}`)
           .onClick(() => {
-            this.obj.item.bareNameCaseMode = bareNameCase.ORIGINAL;
+            this.obj.item.caseMode = bareNameCase.ORIGINAL;
             this.myMeowMisc.refresh();
           })
           .padding(8)
           .hoverEffect(HoverEffect.Highlight)
           .borderRadius(defaultMenuItemRadius)
-        Text(` 󰃘 ${resource2String($r('app.string.block_bare_name_case_upper'), this.context)}`)
+        Text(`󰃘  ${resource2String($r('app.string.block_bare_name_case_upper'), this.context)}`)
           .onClick(() => {
-            this.obj.item.bareNameCaseMode = bareNameCase.UPPER;
+            this.obj.item.caseMode = bareNameCase.UPPER;
             this.myMeowMisc.refresh();
           })
           .padding(8)
           .hoverEffect(HoverEffect.Highlight)
           .borderRadius(defaultMenuItemRadius)
-        Text(` 󰃛 ${resource2String($r('app.string.block_bare_name_case_lower'), this.context)}`)
+        Text(`󰃛  ${resource2String($r('app.string.block_bare_name_case_lower'), this.context)}`)
           .onClick(() => {
-            this.obj.item.bareNameCaseMode = bareNameCase.LOWER;
+            this.obj.item.caseMode = bareNameCase.LOWER;
             this.myMeowMisc.refresh();
           })
           .padding(8)
@@ -224,7 +224,9 @@ struct NameBlock {
           .borderRadius(defaultMenuItemRadius)
       }
 
-      Text(` 󰀁 ${resource2String($r('app.string.block_delete'), this.context)}`)
+      Text(`󰀁  ${resource2String($r('app.string.block_delete'), this.context)}`)
+        // .fontWeight(FontWeight.Medium)
+        .fontColor($r('sys.color.warning'))
         .onClick(() => {
           this.myMeowMisc.blocks.splice(this.obj.index, 1);
           this.myMeowMisc.refresh();

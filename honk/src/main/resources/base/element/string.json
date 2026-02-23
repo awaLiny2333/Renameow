@@ -86,11 +86,15 @@
     },
     {
       "name": "block_bare_name_case_upper",
-      "value": "Upper Case"
+      "value": "UPPER CASE"
     },
     {
       "name": "block_bare_name_case_lower",
-      "value": "Lower Case"
+      "value": "lower case"
+    },
+    {
+      "name": "executed",
+      "value": "Submitted"
     }
   ]
 }
