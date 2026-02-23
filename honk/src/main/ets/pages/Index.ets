@@ -25,6 +25,8 @@ struct Index {
   build() {
     Stack() {
       if (this.render) {
+        FilesList()
+
         Column({ space: 10 }) {
           Scroll() {
             Row({ space: 8 }) {
@@ -85,13 +87,13 @@ struct Index {
           .scrollable(ScrollDirection.Horizontal)
           .borderRadius(defaultRoundedRadius)
           .width('100%')
+          .backgroundEffect({ radius: 30, color: $r('app.color.blur_background') })
           .borderWidth(1)
           .borderColor($r('sys.color.icon_fourth'))
           .backgroundColor($r('app.color.blur_background'))
           .shadow(ShadowStyle.OUTER_DEFAULT_SM)
 
           NameBuilder()
-          FilesList()
         } // Contents
         .padding(this.myMeowAvoid)
       }

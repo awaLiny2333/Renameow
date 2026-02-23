@@ -63,6 +63,7 @@ struct NameBuilder {
       .height(60)
 
     }
+    .backgroundEffect({ radius: 30, color: $r('app.color.blur_background') })
     .borderRadius(defaultRoundedRadius)
     .width('100%')
     .borderWidth(1)
@@ -322,6 +323,19 @@ struct NameBlock {
   @Builder
   contextMenuBuilder() {
     Column() {
+      menuTitle({ title: $r('app.string.block_menu_block_options') }) // Block Actions
+
+      Text(`󰅑  ${resource2String($r('app.string.block_duplicate'), this.context)}`)
+        .onClick(() => {
+          // let clone = JSON.parse(JSON.stringify(this.obj.item).replace(/__ob_/g, '')) as meowNameBlock;
+          let clone = meowNameBlock.duplicate(this.obj.item);
+          this.myMeowHonk.blocks.splice(this.obj.index, 0, clone);
+          this.myMeowHonk.refresh();
+        })
+        .padding(8)
+        .hoverEffect(HoverEffect.Highlight)
+        .borderRadius(defaultMenuItemRadius)
+
       if (this.obj.item.type == meowBlockType.SIZE) {
         menuTitle({ title: $r('app.string.block_menu_data_options') })
 
@@ -340,7 +354,7 @@ struct NameBlock {
       } // Size options
 
       if (this.obj.item.type == meowBlockType.REGEX) {
-        menuTitle({ title: $r('app.string.block_menu_regex_options') })
+        menuTitle({ title: $r('app.string.block_menu_regex_options') }) // Regex Options
 
         menuButton({
           text: `󰛌  ${resource2String($r('app.string.block_regex_match'), this.context)}`, onClickAction: () => {
@@ -398,17 +412,7 @@ struct NameBlock {
         })
       } // Text options
 
-      menuTitle({ title: $r('app.string.block_menu_block_options') })
-
-      Text(`󰅑  ${resource2String($r('app.string.block_duplicate'), this.context)}`)
-        .onClick(() => {
-          let clone = JSON.parse(JSON.stringify(this.obj.item).replace(/__ob_/g, '')) as meowNameBlock;
-          this.myMeowHonk.blocks.splice(this.obj.index, 0, clone);
-          this.myMeowHonk.refresh();
-        })
-        .padding(8)
-        .hoverEffect(HoverEffect.Highlight)
-        .borderRadius(defaultMenuItemRadius)
+      menuTitle({ title: $r('app.string.block_dangerous') })
 
       Text(`󰀁  ${resource2String($r('app.string.block_delete'), this.context)}`)
         .fontColor($r('sys.color.warning'))
@@ -475,8 +479,8 @@ struct menuTitle {
 
   build() {
     Text(this.title)
-      .fontWeight(FontWeight.Bold)
-      .opacity(0.5)
+      .fontWeight(FontWeight.Bolder)
+      .opacity(0.4)
       .padding(8)
   }
 }

@@ -1,21 +1,26 @@
 import { AppStorageV2, LengthMetrics } from '@kit.ArkUI';
 import { meowHonk } from '../hosts/meowHonk';
-import { defaultRoundedRadius } from '../catstypicalframework/utils/ui';
+import { defaultRoundedRadius, meowAvoid, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
 import { meowFile, meowFileStatus } from '../hosts/meowFile';
 
 @ComponentV2
 struct FilesList {
+  @Local myMeowAvoid: meowAvoid = AppStorageV2.connect<meowAvoid>(meowAvoid)!;
+  @Local myMeowLayout: meowLayoutModeStatus = AppStorageV2.connect<meowLayoutModeStatus>(meowLayoutModeStatus)!;
   @Local myMeowHonk: meowHonk = AppStorageV2.connect<meowHonk>(meowHonk, 'meowHonk', () => new meowHonk())!;
   // Runtime
   context: Context = this.getUIContext().getHostContext()!;
 
   build() {
     List({ space: 8 }) {
+      ListItem().height(this.myMeowAvoid.top + 125 + 10)
+
       Repeat<meowFile>(this.myMeowHonk.files)
         .each((obj: RepeatItem<meowFile>) => {
           ListItem() {
             FileItem({ fItem: obj.item })
           }
+          .margin({ left: 10, right: 10 })
           .swipeAction({
             end: {
               builder: () => {
@@ -32,8 +37,19 @@ struct FilesList {
           this.myMeowHonk.files.splice(to, 0, tmp[0]);
           this.myMeowHonk.refresh();
         })
+
+      ListItem().height(this.myMeowAvoid.bottom - 8)
     }
-    .borderRadius(defaultRoundedRadius)
+    .linearGradientBlur(30, {
+      fractionStops: [
+        [1, 0],
+        [1, this.myMeowAvoid.top / this.myMeowLayout.height],
+        [0, (this.myMeowAvoid.top + 130) / this.myMeowLayout.height],
+      ],
+      direction: GradientDirection.Bottom
+    })
+    // .padding(10)
+    // .borderRadius(defaultRoundedRadius)
     .listDirection(Axis.Vertical)
     .edgeEffect(EdgeEffect.Spring)
     .width('100%')

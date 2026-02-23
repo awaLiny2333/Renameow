@@ -44,4 +44,23 @@ export class meowNameBlock {
     this.type = type;
     this.textContent = text;
   }
+
+  /**
+   * Create a clone of a meowNameBlock object.
+   * @param from The meowNameBlock.
+   * @returns A new meowNameBlock.
+   * */
+  static duplicate(from: meowNameBlock) {
+    let clone = new meowNameBlock(from.type, from.textContent);
+    clone.indexStart = from.indexStart;
+    clone.indexStepLength = from.indexStepLength;
+    clone.caseMode = from.caseMode;
+    clone.dataMode = from.dataMode;
+    clone.dataDecimalPlaces = from.dataDecimalPlaces;
+    clone.connector = from.connector;
+    clone.regexIsReplaceMode = from.regexIsReplaceMode;
+    clone.regexSign = from.regexSign;
+    clone.regexReplacePattern = from.regexReplacePattern;
+    return clone;
+  }
 }

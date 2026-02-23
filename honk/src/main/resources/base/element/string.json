@@ -170,7 +170,7 @@
     },
     {
       "name": "block_menu_block_options",
-      "value": "Block Options"
+      "value": "Block Actions"
     },
     {
       "name": "privacy_policy",
@@ -227,6 +227,10 @@
     {
       "name": "block_duplicate",
       "value": "Duplicate Block"
+    },
+    {
+      "name": "block_dangerous",
+      "value": "☆⌒(*＾-゜)v"
     }
   ]
 }

@@ -170,7 +170,7 @@
     },
     {
       "name": "block_menu_block_options",
-      "value": "积木选项"
+      "value": "积木操作"
     },
     {
       "name": "privacy_policy",
@@ -227,6 +227,10 @@
     {
       "name": "block_duplicate",
       "value": "复制积木"
+    },
+    {
+      "name": "block_dangerous",
+      "value": "☆⌒(*＾-゜)v"
     }
   ]
 }
