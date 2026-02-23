@@ -287,22 +287,25 @@ export function path_2_uri(path: string) {
  * @param size_in_bytes A number or bigint, the size in bytes.
  * @returns A string, the connected result of a number of size and its unit.
  * */
-export function addUnitsToSize(size_in_bytes: number | bigint) {
+export function addUnitsToSizeBytes(size_in_bytes: number | bigint, decimal: boolean, fixedPoints: number, connector: string) {
   if (size_in_bytes == undefined || size_in_bytes == null) {
     return 'No Bytes!';
   }
-  let units = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+
+  const base = decimal ? 1000n : 1024n;
+  const units = decimal ? ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'] : ['Bytes', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'];
+
   let result = BigInt(size_in_bytes);
-  let unit = 0;
-  while (result > 1000 * 1000 && unit < units.length - 2) {
-    result /= 1000n;
-    unit += 1;
+  let unitLevel = 0;
+  while (result > base * base && unitLevel < units.length - 2) {
+    result /= base;
+    unitLevel += 1;
   }
   // To keep decimal places
   let numberResult = Number(result);
-  numberResult /= 1000;
-  unit += 1;
-  return numberResult.toFixed(2) + " " + units[unit];
+  numberResult /= Number(base);
+  unitLevel += 1;
+  return numberResult.toFixed(fixedPoints) + connector + units[unitLevel];
 }
 
 /**

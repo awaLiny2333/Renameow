@@ -1,6 +1,6 @@
 import lazy { defaultRoundedRadius, meowAvoid, meowFreeWindowModeStatus, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
 import { AppStorageV2 } from '@kit.ArkUI';
-import lazy { meowMisc, submitRenameResult } from '../catstypicalframework/hosts/meowMisc';
+import lazy { meowHonk, submitRenameResult } from '../hosts/meowHonk';
 import lazy NameBuilder from '../components/NameBuilder';
 import lazy FilesList from '../components/FilesList';
 import lazy { resource2String } from '../catstypicalframework/utils/resource';
@@ -12,7 +12,7 @@ struct Index {
   @Local myMeowLayout: meowLayoutModeStatus = AppStorageV2.connect<meowLayoutModeStatus>(meowLayoutModeStatus)!;
   @Local myMeowFreeWindowModeStatus: meowFreeWindowModeStatus = AppStorageV2.connect<meowFreeWindowModeStatus>(meowFreeWindowModeStatus)!;
   @Local myMeowAvoid: meowAvoid = AppStorageV2.connect<meowAvoid>(meowAvoid)!;
-  @Local myMeowMisc: meowMisc = AppStorageV2.connect<meowMisc>(meowMisc, 'meowMisc', () => new meowMisc())!;
+  @Local myMeowHonk: meowHonk = AppStorageV2.connect<meowHonk>(meowHonk, 'meowHonk', () => new meowHonk())!;
   // UI
   @Local render: boolean = false;
   // Runtime
@@ -30,7 +30,7 @@ struct Index {
                 .onClick(() => {
                   fileDocumentPick2Path([], 233).then((r) => {
                     if (r.succeed) {
-                      this.myMeowMisc.addFiles(r.sourcePaths!);
+                      this.myMeowHonk.addFiles(r.sourcePaths!);
                     }
                   })
                 })
@@ -38,21 +38,15 @@ struct Index {
               Button(`󰀖 ${resource2String($r('app.string.clear_all_files'), this.context)}`)
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
-                  this.myMeowMisc.files = [];
+                  this.myMeowHonk.files = [];
                 })
 
-              // Button(`󰀄 ${resource2String($r('app.string.select_directory'), this.context)}`)
-              //   .backgroundColor($r('app.color.meow_brand'))
-              //   .onClick(() => {
-              //     pickDirectory(); // Select a folder
-              //   })
-
-              Button(`󰀓 ${resource2String($r('app.string.rename'), this.context)} (${this.myMeowMisc.files.length})`)
+              Button(`󰀓 ${resource2String($r('app.string.rename'), this.context)} (${this.myMeowHonk.files.length})`)
                 .enabled(!this.renaming)
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
                   this.renaming = true;
-                  this.myMeowMisc.submitRename().then((result) => {
+                  this.myMeowHonk.submitRename().then((result) => {
                     this.renaming = false;
                     if (result == submitRenameResult.SUCCEED) {
                       // OK

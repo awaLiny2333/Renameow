@@ -95,6 +95,38 @@
     {
       "name": "executed",
       "value": "已提交"
+    },
+    {
+      "name": "block_size",
+      "value": "文件大小"
+    },
+    {
+      "name": "block_size_bit",
+      "value": "十进制比特（b）"
+    },
+    {
+      "name": "block_size_byte",
+      "value": "十进制字节（B）"
+    },
+    {
+      "name": "block_size_bit_1024",
+      "value": "二进制比特（ib）"
+    },
+    {
+      "name": "block_size_byte_1024",
+      "value": "二进制字节（iB）"
+    },
+    {
+      "name": "decimal_places",
+      "value": "(小数位数)"
+    },
+    {
+      "name": "block_text_placeholder",
+      "value": "(文本)"
+    },
+    {
+      "name": "connector_placeholder",
+      "value": "(连接符)"
     }
   ]
 }

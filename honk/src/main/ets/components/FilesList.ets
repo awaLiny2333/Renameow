@@ -1,17 +1,17 @@
 import { AppStorageV2, LengthMetrics } from '@kit.ArkUI';
-import { meowMisc } from '../catstypicalframework/hosts/meowMisc';
+import { meowHonk } from '../hosts/meowHonk';
 import { defaultRoundedRadius } from '../catstypicalframework/utils/ui';
 import { meowFile, meowFileStatus } from '../hosts/meowFile';
 
 @ComponentV2
 struct FilesList {
-  @Local myMeowMisc: meowMisc = AppStorageV2.connect<meowMisc>(meowMisc, 'meowMisc', () => new meowMisc())!;
+  @Local myMeowHonk: meowHonk = AppStorageV2.connect<meowHonk>(meowHonk, 'meowHonk', () => new meowHonk())!;
   // Runtime
   context: Context = this.getUIContext().getHostContext()!;
 
   build() {
     List({ space: 8 }) {
-      Repeat<meowFile>(this.myMeowMisc.files)
+      Repeat<meowFile>(this.myMeowHonk.files)
         .each((obj: RepeatItem<meowFile>) => {
           ListItem() {
             FileItem({ fItem: obj.item })
@@ -24,10 +24,13 @@ struct FilesList {
             }
           })
         })
+        .key((obj: meowFile) => {
+          return obj.path;
+        })
         .onMove((from: number, to: number) => {
-          let tmp = this.myMeowMisc.files.splice(from, 1);
-          this.myMeowMisc.files.splice(to, 0, tmp[0]);
-          this.myMeowMisc.refresh();
+          let tmp = this.myMeowHonk.files.splice(from, 1);
+          this.myMeowHonk.files.splice(to, 0, tmp[0]);
+          this.myMeowHonk.refresh();
         })
     }
     .borderRadius(defaultRoundedRadius)
@@ -43,8 +46,8 @@ struct FilesList {
       .padding(8)
       .height('100%')
       .onClick(() => {
-        this.myMeowMisc.files.splice(idx, 1);
-        this.myMeowMisc.refresh();
+        this.myMeowHonk.files.splice(idx, 1);
+        this.myMeowHonk.refresh();
       })
       .backgroundColor($r('app.color.meow_sub_sub'))
       .margin({ left: 8 })

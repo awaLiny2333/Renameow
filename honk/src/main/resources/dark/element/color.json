@@ -10,19 +10,19 @@
     },
     {
       "name": "button_border",
-      "value": "#E5FFFFFF"
+      "value": "#D0FFC485"
     },
     {
       "name": "meow_brand",
-      "value": "#D02F5D94"
+      "value": "#D0A76723"
     },
     {
       "name": "meow_sub",
-      "value": "#723C77AB"
+      "value": "#65965006"
     },
     {
       "name": "meow_sub_sub",
-      "value": "#293C77AB"
+      "value": "#296D3C00"
     }
   ]
 }

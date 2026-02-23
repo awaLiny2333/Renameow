@@ -1,3 +1,6 @@
+import { fileIo } from '@kit.CoreFileKit';
+import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
+
 export enum meowFileStatus {
   READY = 0,
   SUCCESS = 1,
@@ -13,8 +16,9 @@ export class meowFile {
   @Trace originalFullName: string;
   @Trace originalBareName: string;
   @Trace originalExtensionName: string;
-  @Trace resultName: string = '';
+  @Trace fileStat: fileIo.Stat | undefined;
   // Use
+  @Trace resultName: string = '';
   @Trace operationStatus: meowFileStatus = meowFileStatus.READY;
 
   constructor(path: string) {
@@ -39,5 +43,12 @@ export class meowFile {
       bareName = bareName.substring(0, bareName.length - 1);
     }
     this.originalBareName = bareName;
+
+    // File info
+    try {
+      this.fileStat = fileIo.statSync(path);
+    } catch (e) {
+      meow(`this.fileStat = fileIo.statSync(path); Failed: ${e}`, 'meowFile', meowLevel.ERROR);
+    }
   }
 }

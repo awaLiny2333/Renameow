@@ -1,12 +1,12 @@
-import { meowMisc } from '../catstypicalframework/hosts/meowMisc';
-import { bareNameCase, meowBlockType, meowNameBlock } from '../hosts/meowNameBlock';
+import { meowHonk } from '../hosts/meowHonk';
+import { meowBlockType, meowCaseMode, meowDataMode, meowNameBlock } from '../hosts/meowNameBlock';
 import { AppStorageV2 } from '@kit.ArkUI';
 import { defaultInnerRadius, defaultMenuItemRadius, defaultRoundedRadius } from '../catstypicalframework/utils/ui';
 import { resource2String } from '../catstypicalframework/utils/resource';
 
 @ComponentV2
 struct NameBuilder {
-  @Local myMeowMisc: meowMisc = AppStorageV2.connect<meowMisc>(meowMisc, 'meowMisc', () => new meowMisc())!;
+  @Local myMeowHonk: meowHonk = AppStorageV2.connect<meowHonk>(meowHonk, 'meowHonk', () => new meowHonk())!;
   // UI
   @Local isMenu: boolean = false;
   // Runtime
@@ -20,16 +20,16 @@ struct NameBuilder {
           .width(2)
 
         // Blocks
-        Repeat<meowNameBlock>(this.myMeowMisc.blocks)
+        Repeat<meowNameBlock>(this.myMeowHonk.blocks)
           .each((obj: RepeatItem<meowNameBlock>) => {
             ListItem() {
               NameBlock({ obj: obj })
             }
           })
           .onMove((from: number, to: number) => {
-            let tmp = this.myMeowMisc.blocks.splice(from, 1);
-            this.myMeowMisc.blocks.splice(to, 0, tmp[0]);
-            this.myMeowMisc.refresh();
+            let tmp = this.myMeowHonk.blocks.splice(from, 1);
+            this.myMeowHonk.blocks.splice(to, 0, tmp[0]);
+            this.myMeowHonk.refresh();
           })
         // TODO: this is ugly with paddings left and right.
 
@@ -50,6 +50,7 @@ struct NameBuilder {
             })
         }
       }
+      .scrollBar(BarState.Off)
       .listDirection(Axis.Horizontal)
       .edgeEffect(EdgeEffect.Spring)
       .width('100%')
@@ -67,49 +68,51 @@ struct NameBuilder {
   @Builder
   addMenuBuilder() {
     Column() {
-      Text(`󰁱  ${resource2String($r('app.string.block_text'), this.context)}`)
-        .onClick(() => {
-          this.myMeowMisc.blocks.push(new meowNameBlock(meowBlockType.TEXT));
-          this.myMeowMisc.refresh();
-        })
-        .padding(8)
-        .hoverEffect(HoverEffect.Highlight)
-        .borderRadius(defaultMenuItemRadius)
-
-      Text(`󰅃  ${resource2String($r('app.string.block_index'), this.context)}`)
-        .onClick(() => {
-          this.myMeowMisc.blocks.push(new meowNameBlock(meowBlockType.INDEX));
-          this.myMeowMisc.refresh();
-        })
-        .padding(8)
-        .hoverEffect(HoverEffect.Highlight)
-        .borderRadius(defaultMenuItemRadius)
-
-      Text(`󰈈  ${resource2String($r('app.string.block_ext'), this.context)}`)
-        .onClick(() => {
-          this.myMeowMisc.blocks.push(new meowNameBlock(meowBlockType.EXT));
-          this.myMeowMisc.refresh();
-        })
-        .padding(8)
-        .hoverEffect(HoverEffect.Highlight)
-        .borderRadius(defaultMenuItemRadius)
-
-      Text(`󰁷  ${resource2String($r('app.string.block_bare_name'), this.context)}`)
-        .onClick(() => {
-          this.myMeowMisc.blocks.push(new meowNameBlock(meowBlockType.BARE_NAME));
-          this.myMeowMisc.refresh();
-        })
-        .padding(8)
-        .hoverEffect(HoverEffect.Highlight)
-        .borderRadius(defaultMenuItemRadius)
+      menuButton({
+        text: `󰁱  ${resource2String($r('app.string.block_text'), this.context)}`, onClickAction: () => {
+          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.TEXT));
+          this.myMeowHonk.refresh();
+        }
+      })
+      menuButton({
+        text: `󰅃  ${resource2String($r('app.string.block_index'), this.context)}`, onClickAction: () => {
+          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.INDEX));
+          this.myMeowHonk.refresh();
+        }
+      })
+      menuButton({
+        text: `󰈈  ${resource2String($r('app.string.block_ext'), this.context)}`, onClickAction: () => {
+          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.EXT));
+          this.myMeowHonk.refresh();
+        }
+      })
+      menuButton({
+        text: `󰁷  ${resource2String($r('app.string.block_bare_name'), this.context)}`, onClickAction: () => {
+          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.BARE_NAME));
+          this.myMeowHonk.refresh();
+        }
+      })
+      menuButton({
+        text: `󰃟  ${resource2String($r('app.string.block_size'), this.context)}`, onClickAction: () => {
+          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.SIZE));
+          this.myMeowHonk.refresh();
+        }
+      })
     }
     .alignItems(HorizontalAlign.Start)
   }
 }
 
+const defaultCompactInputPadding: Padding = {
+  left: 5,
+  right: 5,
+  top: 2,
+  bottom: 2
+};
+
 @ComponentV2
 struct NameBlock {
-  @Local myMeowMisc: meowMisc = AppStorageV2.connect<meowMisc>(meowMisc, 'meowMisc', () => new meowMisc())!;
+  @Local myMeowHonk: meowHonk = AppStorageV2.connect<meowHonk>(meowHonk, 'meowHonk', () => new meowHonk())!;
   @Param @Require obj: RepeatItem<meowNameBlock>;
   // UI
   @Local isMenu: boolean = false;
@@ -120,38 +123,48 @@ struct NameBlock {
     Row({ space: 5 }) {
       if (this.obj.item.type == meowBlockType.TEXT) {
         Text(`󰁱`)
-        TextInput({ text: this.obj.item.textContent, placeholder: $r('app.string.block_text') })
-          .onChange((e) => {
+        meowTextInput({
+          placeholder: $r('app.string.block_text_placeholder'), onClickAction: (e) => {
             this.obj.item.textContent = e;
-            this.myMeowMisc.refresh();
-          })
-          .backgroundColor(Color.Transparent)
-          .width('auto')
-          .padding(0)
-          .borderRadius(0)
+            this.myMeowHonk.refresh();
+          }
+        })
+
       } else if (this.obj.item.type == meowBlockType.INDEX) {
         Text(`󰅃 ${resource2String($r('app.string.block_index'), this.context)} (${this.obj.item.indexStartFromZero ? 0 : 1}+)`)
       } else if (this.obj.item.type == meowBlockType.EXT) {
-        Text(`󰈈 ${resource2String($r('app.string.block_ext'), this.context)}`)
+        Text(`󰈈 ${meowHonk.addCase(resource2String($r('app.string.block_ext'), this.context), this.obj.item.caseMode)}`)
       } else if (this.obj.item.type == meowBlockType.BARE_NAME) {
-        if (this.obj.item.caseMode == bareNameCase.ORIGINAL) {
-          Text(`󰁷 ${resource2String($r('app.string.block_bare_name'), this.context)}`)
-        } else if (this.obj.item.caseMode == bareNameCase.UPPER) {
-          Text(`󰁷 ${resource2String($r('app.string.block_bare_name'), this.context).toUpperCase()}`)
-        } else if (this.obj.item.caseMode == bareNameCase.LOWER) {
-          Text(`󰁷 ${resource2String($r('app.string.block_bare_name'), this.context).toLowerCase()}`)
-        }
+        Text(`󰁷 ${meowHonk.addCase(resource2String($r('app.string.block_bare_name'), this.context), this.obj.item.caseMode)}`)
+      } else if (this.obj.item.type == meowBlockType.SIZE) {
+        Text(`󰃟 ${resource2String($r('app.string.block_size'), this.context)} (${this.obj.item.dataMode == meowDataMode.BYTES_1000 ? 'B' : 'iB'})`)
+        meowTextInput({
+          placeholder: $r('app.string.decimal_places'), onClickAction: (e) => {
+            let n = e ? Number(e) : 2;
+            if (n < 0) {
+              n = 0;
+            }
+            this.obj.item.dataDecimalPlaces = n;
+            this.myMeowHonk.refresh();
+          }
+        })
+        meowTextInput({
+          placeholder: $r('app.string.connector_placeholder'), onClickAction: (e) => {
+            this.obj.item.connector = e;
+            this.myMeowHonk.refresh();
+          }
+        })
       }
     }
     .margin({ top: 10, bottom: 10 })
-    .padding({ left: 10, right: 10 })
+    .padding({ left: 7, right: 7 })
     .height(40)
     .borderRadius(defaultInnerRadius)
     .hoverEffect(HoverEffect.Highlight)
     .borderWidth(1)
     .borderColor($r('sys.color.comp_background_tertiary'))
     .backgroundColor(this.obj.item.type == meowBlockType.TEXT ? $r('app.color.blur_background') : $r('app.color.meow_sub'))
-    .shadow(ShadowStyle.OUTER_DEFAULT_SM)
+    .shadow(ShadowStyle.OUTER_DEFAULT_XS)
     .onClick(() => {
       this.isMenu = false;
       setTimeout(() => {
@@ -179,57 +192,61 @@ struct NameBlock {
   contextMenuBuilder() {
     Column() {
       if (this.obj.item.type == meowBlockType.INDEX) {
-        Text(`󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_zero'), this.context)}`)
-          .onClick(() => {
+        menuButton({
+          text: `󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_zero'), this.context)}`, onClickAction: () => {
             this.obj.item.indexStartFromZero = true;
-            this.myMeowMisc.refresh();
-          })
-          .padding(8)
-          .hoverEffect(HoverEffect.Highlight)
-          .borderRadius(defaultMenuItemRadius)
-        Text(`󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_one'), this.context)}`)
-          .onClick(() => {
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_one'), this.context)}`, onClickAction: () => {
             this.obj.item.indexStartFromZero = false;
-            this.myMeowMisc.refresh();
-          })
-          .padding(8)
-          .hoverEffect(HoverEffect.Highlight)
-          .borderRadius(defaultMenuItemRadius)
+            this.myMeowHonk.refresh();
+          }
+        })
       }
 
       if (meowNameBlock.textTypes.includes(this.obj.item.type)) {
-        Text(`󰁽  ${resource2String($r('app.string.block_bare_name_case_original'), this.context)}`)
-          .onClick(() => {
-            this.obj.item.caseMode = bareNameCase.ORIGINAL;
-            this.myMeowMisc.refresh();
-          })
-          .padding(8)
-          .hoverEffect(HoverEffect.Highlight)
-          .borderRadius(defaultMenuItemRadius)
-        Text(`󰃘  ${resource2String($r('app.string.block_bare_name_case_upper'), this.context)}`)
-          .onClick(() => {
-            this.obj.item.caseMode = bareNameCase.UPPER;
-            this.myMeowMisc.refresh();
-          })
-          .padding(8)
-          .hoverEffect(HoverEffect.Highlight)
-          .borderRadius(defaultMenuItemRadius)
-        Text(`󰃛  ${resource2String($r('app.string.block_bare_name_case_lower'), this.context)}`)
-          .onClick(() => {
-            this.obj.item.caseMode = bareNameCase.LOWER;
-            this.myMeowMisc.refresh();
-          })
-          .padding(8)
-          .hoverEffect(HoverEffect.Highlight)
-          .borderRadius(defaultMenuItemRadius)
+        menuButton({
+          text: `󰁽  ${resource2String($r('app.string.block_bare_name_case_original'), this.context)}`, onClickAction: () => {
+            this.obj.item.caseMode = meowCaseMode.ORIGINAL;
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰃘  ${resource2String($r('app.string.block_bare_name_case_upper'), this.context)}`, onClickAction: () => {
+            this.obj.item.caseMode = meowCaseMode.UPPER;
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰃛  ${resource2String($r('app.string.block_bare_name_case_lower'), this.context)}`, onClickAction: () => {
+            this.obj.item.caseMode = meowCaseMode.LOWER;
+            this.myMeowHonk.refresh();
+          }
+        })
+      }
+
+      if (this.obj.item.type == meowBlockType.SIZE) {
+        menuButton({
+          text: `󰃟  ${resource2String($r('app.string.block_size_byte'), this.context)}`, onClickAction: () => {
+            this.obj.item.dataMode = meowDataMode.BYTES_1000;
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰃟  ${resource2String($r('app.string.block_size_byte_1024'), this.context)}`, onClickAction: () => {
+            this.obj.item.dataMode = meowDataMode.BYTES_1024;
+            this.myMeowHonk.refresh();
+          }
+        })
       }
 
       Text(`󰀁  ${resource2String($r('app.string.block_delete'), this.context)}`)
-        // .fontWeight(FontWeight.Medium)
         .fontColor($r('sys.color.warning'))
         .onClick(() => {
-          this.myMeowMisc.blocks.splice(this.obj.index, 1);
-          this.myMeowMisc.refresh();
+          this.myMeowHonk.blocks.splice(this.obj.index, 1);
+          this.myMeowHonk.refresh();
         })
         .padding(8)
         .hoverEffect(HoverEffect.Highlight)
@@ -240,3 +257,41 @@ struct NameBlock {
 }
 
 export default NameBuilder;
+
+@ComponentV2
+struct menuButton {
+  @Param @Require onClickAction: () => void;
+  @Param @Require text: string;
+
+  build() {
+    Text(this.text)
+      .onClick(() => {
+        if (this.onClickAction) {
+          this.onClickAction();
+        }
+      })
+      .padding(8)
+      .hoverEffect(HoverEffect.Highlight)
+      .borderRadius(defaultMenuItemRadius)
+  }
+}
+
+@ComponentV2
+struct meowTextInput {
+  @Param @Require onClickAction: (e: string) => void;
+  @Param @Require placeholder: ResourceStr;
+
+  build() {
+    TextInput({ text: '', placeholder: this.placeholder })
+      .onChange((e) => {
+        if (this.onClickAction) {
+          this.onClickAction(e);
+        }
+      })
+      .textAlign(TextAlign.Center)
+      .constraintSize({ minWidth: 20 })
+      .borderRadius(5)
+      .padding(defaultCompactInputPadding)
+      .width('auto')
+  }
+}

@@ -1,8 +1,8 @@
-import { bareNameCase, meowBlockType, meowNameBlock } from '../../hosts/meowNameBlock';
-import { meowFile, meowFileStatus } from '../../hosts/meowFile';
+import { meowBlockType, meowCaseMode, meowDataMode, meowNameBlock } from './meowNameBlock';
+import { meowFile, meowFileStatus } from './meowFile';
 import { fileIo } from '@kit.CoreFileKit';
-import { meow, meowLevel } from '../utils/catsLogger';
-import { path_2_uri, pickDirectory } from '../utils/storage';
+import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
+import { addUnitsToSizeBytes, path_2_uri, pickDirectory } from '../catstypicalframework/utils/storage';
 
 export enum submitRenameResult {
   SUCCEED = 0,
@@ -10,13 +10,15 @@ export enum submitRenameResult {
 }
 
 @ObservedV2
-export class meowMisc {
+export class meowHonk {
   @Trace debugOutput: string = '';
   // App
   @Trace blocks: meowNameBlock[] = [
+    new meowNameBlock(meowBlockType.INDEX),
+    new meowNameBlock(meowBlockType.TEXT, '_'),
     new meowNameBlock(meowBlockType.BARE_NAME),
     new meowNameBlock(meowBlockType.TEXT, '_'),
-    new meowNameBlock(meowBlockType.INDEX),
+    new meowNameBlock(meowBlockType.SIZE),
     new meowNameBlock(meowBlockType.TEXT, '.'),
     new meowNameBlock(meowBlockType.EXT)
   ];
@@ -41,15 +43,13 @@ export class meowMisc {
         thisPart = this.files[fileIdx].originalExtensionName;
       } else if (b.type == meowBlockType.BARE_NAME) {
         thisPart = this.files[fileIdx].originalBareName;
+      } else if (b.type == meowBlockType.SIZE) {
+        const fSize = this.files[fileIdx].fileStat?.size || -1;
+        const useDecimal = b.dataMode == meowDataMode.BYTES_1000;
+        thisPart = addUnitsToSizeBytes(fSize, useDecimal, b.dataDecimalPlaces, b.connector);
       }
       // Text case
-      if (b.caseMode == bareNameCase.ORIGINAL) {
-        thisPart = thisPart;
-      } else if (b.caseMode == bareNameCase.UPPER) {
-        thisPart = thisPart.toUpperCase();
-      } else if (b.caseMode == bareNameCase.LOWER) {
-        thisPart = thisPart.toLowerCase();
-      }
+      thisPart = meowHonk.addCase(thisPart, b.caseMode);
       newFileNameBlocks.push(thisPart!);
     }
     return newFileNameBlocks.join('');
@@ -145,6 +145,15 @@ export class meowMisc {
     }
 
     this.refresh();
+  }
+
+  static addCase(thisPart: string, caseMode: meowCaseMode) {
+    if (caseMode == meowCaseMode.UPPER) {
+      return thisPart.toUpperCase();
+    } else if (caseMode == meowCaseMode.LOWER) {
+      return thisPart.toLowerCase();
+    }
+    return thisPart;
   }
 }
 

@@ -3,12 +3,19 @@ export enum meowBlockType {
   INDEX = 1,
   EXT = 2,
   BARE_NAME = 3,
+  SIZE = 4,
+  REGEX = 5,
 }
 
-export enum bareNameCase {
+export enum meowCaseMode {
   ORIGINAL = 0,
   UPPER = 1,
   LOWER = 2,
+}
+
+export enum meowDataMode {
+  BYTES_1024 = 0,
+  BYTES_1000 = 1,
 }
 
 @ObservedV2
@@ -16,7 +23,10 @@ export class meowNameBlock {
   @Trace type: meowBlockType;
   @Trace textContent: string;
   @Trace indexStartFromZero: boolean = true;
-  @Trace caseMode: bareNameCase = bareNameCase.ORIGINAL;
+  @Trace caseMode: meowCaseMode = meowCaseMode.ORIGINAL;
+  @Trace dataMode: meowDataMode = meowDataMode.BYTES_1000;
+  @Trace dataDecimalPlaces: number = 2;
+  @Trace connector: string = '';
   // Info
   static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT];
 

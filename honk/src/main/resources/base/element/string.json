@@ -74,7 +74,7 @@
     },
     {
       "name": "block_bare_name",
-      "value": "Bare Name"
+      "value": "Bare File Name"
     },
     {
       "name": "clear_all_files",
@@ -95,6 +95,38 @@
     {
       "name": "executed",
       "value": "Submitted"
+    },
+    {
+      "name": "block_size",
+      "value": "File Size"
+    },
+    {
+      "name": "block_size_bit",
+      "value": "Decimal Bits (b)"
+    },
+    {
+      "name": "block_size_byte",
+      "value": "Decimal Bytes (B)"
+    },
+    {
+      "name": "block_size_bit_1024",
+      "value": "Binary Bits (ib)"
+    },
+    {
+      "name": "block_size_byte_1024",
+      "value": "Binary Bytes (iB)"
+    },
+    {
+      "name": "decimal_places",
+      "value": "(Dec. Places)"
+    },
+    {
+      "name": "block_text_placeholder",
+      "value": "(Text)"
+    },
+    {
+      "name": "connector_placeholder",
+      "value": "(Connector)"
     }
   ]
 }
