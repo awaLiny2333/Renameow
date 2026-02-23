@@ -25,6 +25,11 @@ struct NameBuilder {
             ListItem() {
               NameBlock({ obj: obj })
             }
+            .clip(true)
+            .margin({ top: 10, bottom: 10 })
+            .borderRadius(defaultInnerRadius)
+            .borderWidth(1)
+            .borderColor($r('sys.color.icon_fourth'))
           })
           .onMove((from: number, to: number) => {
             let tmp = this.myMeowHonk.blocks.splice(from, 1);
@@ -38,6 +43,7 @@ struct NameBuilder {
           Button('󰀵')
             .margin({ top: 10, bottom: 10, right: 10 })
             .padding(10)
+            .fontColor($r('sys.color.font'))
             .backgroundColor(Color.Transparent)
             .height(40)
             .onClick(() => {
@@ -60,7 +66,7 @@ struct NameBuilder {
     .borderRadius(defaultRoundedRadius)
     .width('100%')
     .borderWidth(1)
-    .borderColor($r('sys.color.comp_background_tertiary'))
+    .borderColor($r('sys.color.icon_fourth'))
     .backgroundColor($r('app.color.blur_background'))
     .shadow(ShadowStyle.OUTER_DEFAULT_SM)
   }
@@ -68,8 +74,9 @@ struct NameBuilder {
   @Builder
   addMenuBuilder() {
     Column() {
+      menuTitle({ title: $r('app.string.block_basics') })
       menuButton({
-        text: `󰁱  ${resource2String($r('app.string.block_text'), this.context)}`, onClickAction: () => {
+        text: `󰄳  ${resource2String($r('app.string.block_text'), this.context)}`, onClickAction: () => {
           this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.TEXT));
           this.myMeowHonk.refresh();
         }
@@ -81,14 +88,14 @@ struct NameBuilder {
         }
       })
       menuButton({
-        text: `󰈈  ${resource2String($r('app.string.block_ext'), this.context)}`, onClickAction: () => {
-          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.EXT));
+        text: `󰁷  ${resource2String($r('app.string.block_bare_name'), this.context)}`, onClickAction: () => {
+          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.BARE_NAME));
           this.myMeowHonk.refresh();
         }
       })
       menuButton({
-        text: `󰁷  ${resource2String($r('app.string.block_bare_name'), this.context)}`, onClickAction: () => {
-          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.BARE_NAME));
+        text: `󰈈  ${resource2String($r('app.string.block_ext'), this.context)}`, onClickAction: () => {
+          this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.EXT));
           this.myMeowHonk.refresh();
         }
       })
@@ -128,7 +135,7 @@ struct NameBlock {
   build() {
     Row({ space: 5 }) {
       if (this.obj.item.type == meowBlockType.TEXT) {
-        Text(`󰁱`)
+        Text(`󰄳`)
         meowTextInput({
           text: this.obj.item.textContent,
           placeholder: $r('app.string.block_text_placeholder'), onClickAction: (e) => {
@@ -138,7 +145,25 @@ struct NameBlock {
         })
 
       } else if (this.obj.item.type == meowBlockType.INDEX) {
-        Text(`󰅃 ${resource2String($r('app.string.block_index'), this.context)} (${this.obj.item.indexStartFromZero ? 0 : 1}+)`)
+        Text(`󰅃 ${resource2String($r('app.string.block_index'), this.context)}`)
+        meowTextInput({
+          // text: this.obj.item.indexStart.toString(),
+          inType: InputType.NUMBER_DECIMAL,
+          placeholder: $r('app.string.block_index_start'), onClickAction: (e) => {
+            let n = e ? Number(e) : 0;
+            this.obj.item.indexStart = n;
+            this.myMeowHonk.refresh();
+          }
+        })
+        meowTextInput({
+          // text: this.obj.item.indexStepLength.toString(),
+          inType: InputType.NUMBER_DECIMAL,
+          placeholder: $r('app.string.block_index_step'), onClickAction: (e) => {
+            let n = e ? Number(e) : 0;
+            this.obj.item.indexStepLength = n;
+            this.myMeowHonk.refresh();
+          }
+        })
       } else if (this.obj.item.type == meowBlockType.EXT) {
         Text(`󰈈 ${meowHonk.addCase(resource2String($r('app.string.block_ext'), this.context), this.obj.item.caseMode)}`)
       } else if (this.obj.item.type == meowBlockType.BARE_NAME) {
@@ -146,6 +171,7 @@ struct NameBlock {
       } else if (this.obj.item.type == meowBlockType.SIZE) {
         Text(`󰃟 ${resource2String($r('app.string.block_size'), this.context)} (${this.obj.item.dataMode == meowDataMode.BYTES_1000 ? 'B' : 'iB'})`)
         meowTextInput({
+          inType: InputType.Number,
           placeholder: $r('app.string.decimal_places'), onClickAction: (e) => {
             let n = e ? Number(e) : 2;
             if (n < 0) {
@@ -166,6 +192,7 @@ struct NameBlock {
         Text(`${resource2String($r('app.string.block_regex_match'), this.context)}`)
         Text('/')
         meowTextInput({
+          text: this.obj.item.textContent,
           placeholder: $r('app.string.block_regex_placeholder'), onClickAction: (e) => {
             this.obj.item.textContent = e;
             this.myMeowHonk.refresh();
@@ -180,7 +207,7 @@ struct NameBlock {
           }
         })
         if (this.obj.item.regexIsReplaceMode) {
-          Text(`＋ ${resource2String($r('app.string.block_regex_replace'), this.context)}`)
+          Text(`${resource2String($r('app.string.block_regex_replace'), this.context)}`)
           meowTextInput({
             text: this.obj.item.regexReplacePattern,
             placeholder: $r('app.string.block_regex_replace_placeholder'), onClickAction: (e) => {
@@ -191,15 +218,11 @@ struct NameBlock {
         }
       }
     }
-    .margin({ top: 10, bottom: 10 })
     .padding({ left: 7, right: 7 })
     .height(40)
-    .borderRadius(defaultInnerRadius)
     .hoverEffect(HoverEffect.Highlight)
-    .borderWidth(1)
-    .borderColor($r('sys.color.comp_background_tertiary'))
     .backgroundColor(this.obj.item.type == meowBlockType.TEXT ? $r('app.color.blur_background') : $r('app.color.meow_sub'))
-    .shadow(ShadowStyle.OUTER_DEFAULT_XS)
+    // .shadow(ShadowStyle.OUTER_DEFAULT_XS)
     .onClick(() => {
       this.isMenu = false;
       setTimeout(() => {
@@ -226,22 +249,54 @@ struct NameBlock {
   @Builder
   contextMenuBuilder() {
     Column() {
-      if (this.obj.item.type == meowBlockType.INDEX) {
+      if (this.obj.item.type == meowBlockType.SIZE) {
+        menuTitle({ title: $r('app.string.block_menu_data_options') })
+
         menuButton({
-          text: `󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_zero'), this.context)}`, onClickAction: () => {
-            this.obj.item.indexStartFromZero = true;
+          text: `󰃟  ${resource2String($r('app.string.block_size_byte'), this.context)}`, onClickAction: () => {
+            this.obj.item.dataMode = meowDataMode.BYTES_1000;
             this.myMeowHonk.refresh();
           }
         })
         menuButton({
-          text: `󰂸  ${resource2String($r('app.string.block_index_change_to_start_with_one'), this.context)}`, onClickAction: () => {
-            this.obj.item.indexStartFromZero = false;
+          text: `󰃟  ${resource2String($r('app.string.block_size_byte_1024'), this.context)}`, onClickAction: () => {
+            this.obj.item.dataMode = meowDataMode.BYTES_1024;
             this.myMeowHonk.refresh();
           }
         })
-      }
+      } // Size options
+
+      if (this.obj.item.type == meowBlockType.REGEX) {
+        menuTitle({ title: $r('app.string.block_menu_regex_options') })
+
+        menuButton({
+          text: `󰛌  ${resource2String($r('app.string.block_regex_match'), this.context)}`, onClickAction: () => {
+            this.obj.item.regexIsReplaceMode = false;
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰅌  ${resource2String($r('app.string.block_regex_replace'), this.context)}`, onClickAction: () => {
+            this.obj.item.regexIsReplaceMode = true;
+            this.myMeowHonk.refresh();
+          }
+        })
+
+        menuTitle({ title: $r('app.string.block_menu_common_regex') })
+
+        menuButton({
+          text: `󰏚  ${resource2String($r('app.string.block_menu_common_regex_date'), this.context)}`, onClickAction: () => {
+            this.obj.item.textContent = '(\\d{4})[-/_.]?(\\d{1,2})[-/_.]?(\\d{1,2})';
+            this.obj.item.regexSign = 'g';
+            this.obj.item.regexReplacePattern = '$1-$2-$3'
+            this.myMeowHonk.refresh();
+          }
+        })
+      } // Regex options
 
       if (meowNameBlock.textTypes.includes(this.obj.item.type)) {
+        menuTitle({ title: $r('app.string.block_menu_text_editing') })
+
         menuButton({
           text: `󰁽  ${resource2String($r('app.string.block_bare_name_case_original'), this.context)}`, onClickAction: () => {
             this.obj.item.caseMode = meowCaseMode.ORIGINAL;
@@ -260,37 +315,9 @@ struct NameBlock {
             this.myMeowHonk.refresh();
           }
         })
-      }
+      } // Text options
 
-      if (this.obj.item.type == meowBlockType.SIZE) {
-        menuButton({
-          text: `󰃟  ${resource2String($r('app.string.block_size_byte'), this.context)}`, onClickAction: () => {
-            this.obj.item.dataMode = meowDataMode.BYTES_1000;
-            this.myMeowHonk.refresh();
-          }
-        })
-        menuButton({
-          text: `󰃟  ${resource2String($r('app.string.block_size_byte_1024'), this.context)}`, onClickAction: () => {
-            this.obj.item.dataMode = meowDataMode.BYTES_1024;
-            this.myMeowHonk.refresh();
-          }
-        })
-      }
-
-      if (this.obj.item.type == meowBlockType.REGEX) {
-        menuButton({
-          text: `󰛌  ${resource2String($r('app.string.block_regex_match'), this.context)}`, onClickAction: () => {
-            this.obj.item.regexIsReplaceMode = false;
-            this.myMeowHonk.refresh();
-          }
-        })
-        menuButton({
-          text: `󰅌  ${resource2String($r('app.string.block_regex_replace'), this.context)}`, onClickAction: () => {
-            this.obj.item.regexIsReplaceMode = true;
-            this.myMeowHonk.refresh();
-          }
-        })
-      }
+      menuTitle({ title: $r('app.string.block_menu_block_options') })
 
       Text(`󰀁  ${resource2String($r('app.string.block_delete'), this.context)}`)
         .fontColor($r('sys.color.warning'))
@@ -331,6 +358,7 @@ struct meowTextInput {
   @Param @Require onClickAction: (e: string) => void;
   @Param @Require placeholder: ResourceStr;
   @Param text: string = '';
+  @Param @Once inType: InputType = InputType.Normal;
 
   build() {
     TextInput({ text: this.text, placeholder: this.placeholder })
@@ -339,6 +367,7 @@ struct meowTextInput {
           this.onClickAction(e);
         }
       })
+      .type(this.inType)
       .caretColor($r('app.color.meow_brand'))
       .selectedBackgroundColor($r('sys.color.font'))
       .textAlign(TextAlign.Center)
@@ -346,5 +375,17 @@ struct meowTextInput {
       .borderRadius(5)
       .padding(defaultCompactInputPadding)
       .width('auto')
+  }
+}
+
+@ComponentV2
+struct menuTitle {
+  @Param @Require title: ResourceStr;
+
+  build() {
+    Text(this.title)
+      .fontWeight(FontWeight.Bold)
+      .opacity(0.5)
+      .padding(8)
   }
 }

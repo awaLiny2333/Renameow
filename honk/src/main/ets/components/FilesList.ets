@@ -55,7 +55,7 @@ struct FilesList {
       .padding(10)
       .borderRadius(defaultRoundedRadius)
       .borderWidth(1)
-      .borderColor($r('sys.color.comp_background_tertiary'))
+      .borderColor($r('sys.color.icon_fourth'))
   }
 }
 
@@ -97,7 +97,7 @@ struct FileItem {
     .borderRadius(defaultRoundedRadius)
     .width('100%')
     .borderWidth(1)
-    .borderColor($r('sys.color.comp_background_tertiary'))
+    .borderColor($r('sys.color.icon_fourth'))
     .backgroundColor($r('app.color.blur_background'))
 
     // .shadow(ShadowStyle.OUTER_DEFAULT_SM)

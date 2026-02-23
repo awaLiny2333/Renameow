@@ -5,6 +5,9 @@ import lazy NameBuilder from '../components/NameBuilder';
 import lazy FilesList from '../components/FilesList';
 import lazy { resource2String } from '../catstypicalframework/utils/resource';
 import lazy { fileDocumentPick2Path } from '../catstypicalframework/utils/storage';
+import { getPrivacyPolicyLink, getUserAgreementLink } from '../catstypicalframework/utils/privacy';
+import { common } from '@kit.AbilityKit';
+import openLink from '../catstypicalframework/utils/jumps';
 
 @Entry
 @ComponentV2
@@ -56,6 +59,23 @@ struct Index {
                     }
                   })
                 })
+
+              Button(`󰓞 ${resource2String($r('app.string.privacy_policy'), this.context)}`)
+                .backgroundColor($r('app.color.meow_brand'))
+                .onClick(() => {
+                  const link = getPrivacyPolicyLink(''); // This may change if privacy policy in AGC changes
+                  if (link) {
+                    openLink(link, this.context as common.UIAbilityContext);
+                  }
+                })
+              Button(`󰖿 ${resource2String($r('app.string.user_agreement'), this.context)}`)
+                .backgroundColor($r('app.color.meow_brand'))
+                .onClick(() => {
+                  const link = getUserAgreementLink(''); // This may change if user agreement in AGC changes
+                  if (link) {
+                    openLink(link, this.context as common.UIAbilityContext);
+                  }
+                })
             }
           }
           .padding(10)
@@ -66,7 +86,7 @@ struct Index {
           .borderRadius(defaultRoundedRadius)
           .width('100%')
           .borderWidth(1)
-          .borderColor($r('sys.color.comp_background_tertiary'))
+          .borderColor($r('sys.color.icon_fourth'))
           .backgroundColor($r('app.color.blur_background'))
           .shadow(ShadowStyle.OUTER_DEFAULT_SM)
 

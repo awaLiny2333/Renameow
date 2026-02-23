@@ -18,7 +18,7 @@
     },
     {
       "name": "block_text",
-      "value": "文字"
+      "value": "文本"
     },
     {
       "name": "block_delete",
@@ -151,6 +151,58 @@
     {
       "name": "block_regex_match",
       "value": "匹配"
+    },
+    {
+      "name": "block_menu_text_editing",
+      "value": "文本选项"
+    },
+    {
+      "name": "block_menu_index_options",
+      "value": "索引选项"
+    },
+    {
+      "name": "block_menu_data_options",
+      "value": "数据选项"
+    },
+    {
+      "name": "block_menu_regex_options",
+      "value": "正则选项"
+    },
+    {
+      "name": "block_menu_block_options",
+      "value": "积木选项"
+    },
+    {
+      "name": "privacy_policy",
+      "value": "隐私政策"
+    },
+    {
+      "name": "user_agreement",
+      "value": "用户协议"
+    },
+    {
+      "name": "block_menu_common_regex",
+      "value": "常用正则"
+    },
+    {
+      "name": "block_menu_common_regex_date",
+      "value": "日期"
+    },
+    {
+      "name": "block_index_start",
+      "value": "(起始索引)"
+    },
+    {
+      "name": "number_placeholder",
+      "value": "(数字)"
+    },
+    {
+      "name": "block_index_step",
+      "value": "(步长)"
+    },
+    {
+      "name": "block_basics",
+      "value": "基本积木"
     }
   ]
 }

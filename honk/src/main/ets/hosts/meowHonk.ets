@@ -35,11 +35,7 @@ export class meowHonk {
       if (b.type == meowBlockType.TEXT) {
         thisPart = b.textContent;
       } else if (b.type == meowBlockType.INDEX) {
-        if (b.indexStartFromZero) {
-          thisPart = fileIdx.toString();
-        } else {
-          thisPart = (fileIdx + 1).toString();
-        }
+        thisPart = (fileIdx * b.indexStepLength + b.indexStart).toString();
       } else if (b.type == meowBlockType.EXT) {
         thisPart = f.originalExtensionName;
       } else if (b.type == meowBlockType.BARE_NAME) {

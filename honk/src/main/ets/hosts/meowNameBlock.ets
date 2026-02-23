@@ -22,16 +22,17 @@ export enum meowDataMode {
 export class meowNameBlock {
   @Trace type: meowBlockType;
   @Trace textContent: string;
-  @Trace indexStartFromZero: boolean = true;
+  @Trace indexStart: number = 0;
+  @Trace indexStepLength: number = 1;
   @Trace caseMode: meowCaseMode = meowCaseMode.ORIGINAL;
   @Trace dataMode: meowDataMode = meowDataMode.BYTES_1000;
   @Trace dataDecimalPlaces: number = 2;
   @Trace connector: string = '';
   @Trace regexIsReplaceMode: boolean = false;
-  @Trace regexSign: string = 'g';
+  @Trace regexSign: string = '';
   @Trace regexReplacePattern: string = '';
   // Info
-  static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT];
+  static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT, meowBlockType.REGEX];
 
   constructor(type: meowBlockType, text: string = '') {
     this.type = type;

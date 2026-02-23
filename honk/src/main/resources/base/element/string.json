@@ -151,6 +151,58 @@
     {
       "name": "block_regex_match",
       "value": "Match"
+    },
+    {
+      "name": "block_menu_text_editing",
+      "value": "Text Options"
+    },
+    {
+      "name": "block_menu_index_options",
+      "value": "Index Options"
+    },
+    {
+      "name": "block_menu_data_options",
+      "value": "Data Options"
+    },
+    {
+      "name": "block_menu_regex_options",
+      "value": "Regex Options"
+    },
+    {
+      "name": "block_menu_block_options",
+      "value": "Block Options"
+    },
+    {
+      "name": "privacy_policy",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "user_agreement",
+      "value": "User Agreement"
+    },
+    {
+      "name": "block_menu_common_regex",
+      "value": "Frequently Used Regex"
+    },
+    {
+      "name": "block_menu_common_regex_date",
+      "value": "Date"
+    },
+    {
+      "name": "block_index_start",
+      "value": "(Start of Index)"
+    },
+    {
+      "name": "number_placeholder",
+      "value": "(Number)"
+    },
+    {
+      "name": "block_index_step",
+      "value": "(Step Length)"
+    },
+    {
+      "name": "block_basics",
+      "value": "Fundamental Blocks"
     }
   ]
 }
