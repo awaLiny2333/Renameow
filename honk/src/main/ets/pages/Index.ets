@@ -18,6 +18,7 @@ struct Index {
   @Local myMeowHonk: meowHonk = AppStorageV2.connect<meowHonk>(meowHonk, 'meowHonk', () => new meowHonk())!;
   // UI
   @Local render: boolean = false;
+  @Local picking: boolean | undefined = undefined;
   // Runtime
   @Local renaming: boolean = false;
   context: Context = this.getUIContext().getHostContext()!;
@@ -26,17 +27,28 @@ struct Index {
     Stack() {
       if (this.render) {
         FilesList()
+          .linearGradientBlur(this.picking === undefined ? 0 : 30, {
+            fractionStops: [
+              [1, 0],
+              [1, this.myMeowAvoid.top / this.myMeowLayout.height],
+              [0, (this.myMeowAvoid.top + 130) / this.myMeowLayout.height],
+            ],
+            direction: GradientDirection.Bottom
+          }) // This is SB. To avoid black flash. TODO: find a way to solve this.
 
         Column({ space: 10 }) {
           Scroll() {
             Row({ space: 8 }) {
               Button(`󰀵 ${resource2String($r('app.string.add_file'), this.context)}`)
+                .enabled(!this.picking)
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
+                  this.picking = true;
                   fileDocumentPick2Path([], 233).then((r) => {
                     if (r.succeed) {
                       this.myMeowHonk.addFiles(r.sourcePaths!);
                     }
+                    this.picking = false;
                   })
                 })
 

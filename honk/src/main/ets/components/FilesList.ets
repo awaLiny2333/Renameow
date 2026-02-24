@@ -40,14 +40,6 @@ struct FilesList {
 
       ListItem().height(this.myMeowAvoid.bottom - 8)
     }
-    .linearGradientBlur(30, {
-      fractionStops: [
-        [1, 0],
-        [1, this.myMeowAvoid.top / this.myMeowLayout.height],
-        [0, (this.myMeowAvoid.top + 130) / this.myMeowLayout.height],
-      ],
-      direction: GradientDirection.Bottom
-    })
     // .padding(10)
     // .borderRadius(defaultRoundedRadius)
     .listDirection(Axis.Vertical)
