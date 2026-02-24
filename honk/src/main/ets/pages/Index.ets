@@ -4,10 +4,12 @@ import lazy { meowHonk, submitRenameResult } from '../hosts/meowHonk';
 import lazy NameBuilder from '../components/NameBuilder';
 import lazy FilesList from '../components/FilesList';
 import lazy { resource2String } from '../catstypicalframework/utils/resource';
-import lazy { fileDocumentPick2Path } from '../catstypicalframework/utils/storage';
-import { getPrivacyPolicyLink, getUserAgreementLink } from '../catstypicalframework/utils/privacy';
+import lazy { fileDocumentPick2Path, uri_2_path } from '../catstypicalframework/utils/storage';
+import { getPrivacyPolicyLink } from '../catstypicalframework/utils/privacy';
 import { common } from '@kit.AbilityKit';
 import openLink from '../catstypicalframework/utils/jumps';
+import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
+import { uniformDataStruct, uniformTypeDescriptor } from '@kit.ArkData';
 
 @Entry
 @ComponentV2
@@ -134,6 +136,10 @@ struct Index {
         this.myMeowLayout.height = n.height as number;
       }
     })
+    .allowDrop([uniformTypeDescriptor.UniformDataType.FILE_URI])
+    .onDrop((e) => {
+      this.processDrop(e);
+    })
   }
 
   toast(msg: ResourceStr) {
@@ -144,6 +150,27 @@ struct Index {
       });
     } catch (e) {
       console.log(`[MeowDictBundle] showToast failed: ${e}`);
+    }
+  }
+
+  processDrop(e: DragEvent) {
+    try {
+      const data = e.getData().getRecords();
+      let paths: string[] = [];
+      for (let idx = 0; idx < data.length; idx++) {
+        const dataItem = data[idx];
+        const dataTypes = dataItem.getTypes();
+        if (dataTypes.includes(uniformTypeDescriptor.UniformDataType.FILE_URI)) {
+          // Includes file uri
+          const fileUriUds = dataItem.getEntry(uniformTypeDescriptor.UniformDataType.FILE_URI) as uniformDataStruct.FileUri;
+          const uri = fileUriUds.oriUri;
+          meow(`uri=[${uri}]`, 'processDrop][Index', meowLevel.INFO);
+          paths.push(uri_2_path(uri));
+        }
+      }
+      this.myMeowHonk.addFiles(paths);
+    } catch (e) {
+      meow(`const data = e.getData(); Failed: ${e}`, 'processDrop][Index', meowLevel.ERROR);
     }
   }
 }

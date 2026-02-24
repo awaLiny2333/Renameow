@@ -27,8 +27,6 @@ export class meowHonk {
   authorizedFolderUris: string[] = [];
 
   private buildOneFileName(fileIdx: number) {
-    const deviceLocale = `${Configuration.getLocale().language}-${Configuration.getLocale().countryOrRegion}`;
-    meow(`Device Locale: ${deviceLocale}`, 'buildOneFileName', meowLevel.INFO);
     let f = this.files[fileIdx];
     let newFileNameBlocks: string[] = [];
     for (let woof = 0; woof < this.blocks.length; woof++) {
@@ -130,7 +128,7 @@ export class meowHonk {
         f.originalFullName = f.resultName;
         f.operationStatus = meowFileStatus.SUCCESS;
       } catch (e) {
-        meow(`fileIo.renameSync(${f.path}, ${tempNewFilePath}) Failed: ${e}`, 'submitRename][pre', meowLevel.ERROR);
+        meow(`fileIo.renameSync("${f.path}", "${tempNewFilePath}") Failed: ${e}`, 'submitRename][pre', meowLevel.ERROR);
         if ((e as BusinessError).code == 13900001) {
           f.operationStatus = meowFileStatus.UNAUTHORIZED;
         } else {
@@ -150,7 +148,7 @@ export class meowHonk {
         f.originalFullName = f.resultName;
         f.operationStatus = meowFileStatus.SUCCESS;
       } catch (e) {
-        meow(`fileIo.renameSync(${f.path}, ${newFilePath}) Failed: ${e}`, 'submitRename', meowLevel.ERROR);
+        meow(`fileIo.renameSync("${f.path}", "${newFilePath}") Failed: ${e}`, 'submitRename', meowLevel.ERROR);
         if ((e as BusinessError).code == 13900001) {
           f.operationStatus = meowFileStatus.UNAUTHORIZED;
         } else {
