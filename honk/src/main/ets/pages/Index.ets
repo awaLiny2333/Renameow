@@ -77,19 +77,19 @@ struct Index {
               Button(`󰓞 ${resource2String($r('app.string.privacy_policy'), this.context)}`)
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
-                  const link = getPrivacyPolicyLink(''); // This may change if privacy policy in AGC changes
+                  const link = getPrivacyPolicyLink('1892844447863945536'); // This may change if privacy policy in AGC changes
                   if (link) {
                     openLink(link, this.context as common.UIAbilityContext);
                   }
                 })
-              Button(`󰖿 ${resource2String($r('app.string.user_agreement'), this.context)}`)
-                .backgroundColor($r('app.color.meow_brand'))
-                .onClick(() => {
-                  const link = getUserAgreementLink(''); // This may change if user agreement in AGC changes
-                  if (link) {
-                    openLink(link, this.context as common.UIAbilityContext);
-                  }
-                })
+              // Button(`󰖿 ${resource2String($r('app.string.user_agreement'), this.context)}`)
+              //   .backgroundColor($r('app.color.meow_brand'))
+              //   .onClick(() => {
+              //     const link = getUserAgreementLink(''); // This may change if user agreement in AGC changes
+              //     if (link) {
+              //       openLink(link, this.context as common.UIAbilityContext);
+              //     }
+              //   })
             }
           }
           .padding(10)
