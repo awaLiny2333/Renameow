@@ -49,17 +49,17 @@
         ]
       }
     ],
-    "requestPermissions": [
-      {
-        "name": "ohos.permission.FILE_ACCESS_PERSIST",
-        "reason": "$string:permission_reason_FILE_ACCESS_PERSIST",
-        "usedScene": {
-          "when": "inuse",
-          "abilities": [
-            "HonkAbility"
-          ]
-        }
-      }
-    ]
+//    "requestPermissions": [
+//      {
+//        "name": "ohos.permission.FILE_ACCESS_PERSIST",
+//        "reason": "$string:permission_reason_FILE_ACCESS_PERSIST",
+//        "usedScene": {
+//          "when": "inuse",
+//          "abilities": [
+//            "HonkAbility"
+//          ]
+//        }
+//      }
+//    ]
   }
 }
