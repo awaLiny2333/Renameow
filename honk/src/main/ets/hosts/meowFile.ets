@@ -3,9 +3,10 @@ import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
 
 export enum meowFileStatus {
   READY = 0,
-  SUCCESS = 1,
-  UNAUTHORIZED = 2,
-  ERROR = 3
+  PROCESSING = 1,
+  SUCCESS = 2,
+  UNAUTHORIZED = 3,
+  ERROR = 4,
 }
 
 @ObservedV2

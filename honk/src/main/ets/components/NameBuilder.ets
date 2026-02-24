@@ -34,7 +34,7 @@ struct NameBuilder {
           .onMove((from: number, to: number) => {
             let tmp = this.myMeowHonk.blocks.splice(from, 1);
             this.myMeowHonk.blocks.splice(to, 0, tmp[0]);
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           })
         // TODO: this is ugly with paddings left and right.
 
@@ -79,37 +79,37 @@ struct NameBuilder {
       menuButton({
         text: `󰄳  ${resource2String($r('app.string.block_text'), this.context)}`, onClickAction: () => {
           this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.TEXT));
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
         text: `󰅃  ${resource2String($r('app.string.block_index'), this.context)}`, onClickAction: () => {
           this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.INDEX));
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
         text: `󰁷  ${resource2String($r('app.string.block_bare_name'), this.context)}`, onClickAction: () => {
           this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.BARE_NAME));
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
         text: `󰈈  ${resource2String($r('app.string.block_ext'), this.context)}`, onClickAction: () => {
           this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.EXT));
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
         text: `󰃟  ${resource2String($r('app.string.block_size'), this.context)}`, onClickAction: () => {
           this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.SIZE));
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
         text: `󰏺  ${resource2String($r('app.string.block_regex'), this.context)}`, onClickAction: () => {
           this.myMeowHonk.blocks.push(new meowNameBlock(meowBlockType.REGEX));
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
@@ -117,7 +117,7 @@ struct NameBuilder {
           let b = new meowNameBlock(meowBlockType.MTIME);
           b.textContent = '$h:$m:$s';
           this.myMeowHonk.blocks.push(b);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
@@ -125,7 +125,7 @@ struct NameBuilder {
           let b = new meowNameBlock(meowBlockType.CTIME);
           b.textContent = '$h:$m:$s';
           this.myMeowHonk.blocks.push(b);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
@@ -133,7 +133,7 @@ struct NameBuilder {
           let b = new meowNameBlock(meowBlockType.MDATE);
           b.textContent = '$y-$m-$d';
           this.myMeowHonk.blocks.push(b);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
       menuButton({
@@ -141,7 +141,7 @@ struct NameBuilder {
           let b = new meowNameBlock(meowBlockType.CDATE);
           b.textContent = '$y-$m-$d';
           this.myMeowHonk.blocks.push(b);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         }
       })
     }
@@ -173,7 +173,7 @@ struct NameBlock {
           text: this.obj.item.textContent,
           placeholder: $r('app.string.block_text_placeholder'), onClickAction: (e) => {
             this.obj.item.textContent = e;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
 
@@ -186,7 +186,7 @@ struct NameBlock {
           onClickAction: (e) => {
             let n = e ? Number(e) : 0;
             this.obj.item.indexStart = n;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         meowTextInput({
@@ -196,7 +196,7 @@ struct NameBlock {
           onClickAction: (e) => {
             let n = e ? Number(e) : 0;
             this.obj.item.indexStepLength = n;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
       } else if (this.obj.item.type == meowBlockType.EXT) {
@@ -215,14 +215,14 @@ struct NameBlock {
               n = 0;
             }
             this.obj.item.dataDecimalPlaces = n;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         meowTextInput({
           text: this.obj.item.connector,
           placeholder: $r('app.string.connector_placeholder'), onClickAction: (e) => {
             this.obj.item.connector = e;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
       } else if (this.obj.item.type == meowBlockType.REGEX) {
@@ -233,7 +233,7 @@ struct NameBlock {
           text: this.obj.item.textContent,
           placeholder: $r('app.string.block_regex_placeholder'), onClickAction: (e) => {
             this.obj.item.textContent = e;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         Text('/')
@@ -241,7 +241,7 @@ struct NameBlock {
           text: this.obj.item.regexSign,
           placeholder: $r('app.string.block_regex_sign_placeholder'), onClickAction: (e) => {
             this.obj.item.regexSign = e;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         if (this.obj.item.regexIsReplaceMode) {
@@ -250,7 +250,7 @@ struct NameBlock {
             text: this.obj.item.regexReplacePattern,
             placeholder: $r('app.string.block_regex_replace_placeholder'), onClickAction: (e) => {
               this.obj.item.regexReplacePattern = e;
-              this.myMeowHonk.refresh();
+              this.myMeowHonk.requestRefresh();
             }
           })
         }
@@ -270,7 +270,7 @@ struct NameBlock {
           placeholder: (meowNameBlock.dateTypes.includes(this.obj.item.type) ? $r('app.string.block_date_custom_builder_placeholder') : $r('app.string.block_time_custom_builder_placeholder')),
           onClickAction: (e) => {
             this.obj.item.textContent = e;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
       }
@@ -313,7 +313,7 @@ struct NameBlock {
           // let clone = JSON.parse(JSON.stringify(this.obj.item).replace(/__ob_/g, '')) as meowNameBlock;
           let clone = meowNameBlock.duplicate(this.obj.item);
           this.myMeowHonk.blocks.splice(this.obj.index, 0, clone);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         })
         .padding(8)
         .hoverEffect(HoverEffect.Highlight)
@@ -325,13 +325,13 @@ struct NameBlock {
         menuButton({
           text: `󰃟  ${resource2String($r('app.string.block_size_byte'), this.context)}`, onClickAction: () => {
             this.obj.item.dataMode = meowDataMode.BYTES_1000;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
           text: `󰃟  ${resource2String($r('app.string.block_size_byte_1024'), this.context)}`, onClickAction: () => {
             this.obj.item.dataMode = meowDataMode.BYTES_1024;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
       } // Size options
@@ -342,13 +342,13 @@ struct NameBlock {
         menuButton({
           text: `󰛌  ${resource2String($r('app.string.block_regex_match'), this.context)}`, onClickAction: () => {
             this.obj.item.regexIsReplaceMode = false;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
           text: `󰅌  ${resource2String($r('app.string.block_regex_replace'), this.context)}`, onClickAction: () => {
             this.obj.item.regexIsReplaceMode = true;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
 
@@ -359,7 +359,7 @@ struct NameBlock {
             this.obj.item.textContent = '(\\d{4})[-/_.]?(\\d{1,2})[-/_.]?(\\d{1,2})';
             this.obj.item.regexSign = 'g';
             this.obj.item.regexReplacePattern = '$1-$2-$3'
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
@@ -367,7 +367,7 @@ struct NameBlock {
             this.obj.item.textContent = '(\\d{1,2})[-/_.]?(\\d{1,2})[-/_.]?(\\d{4})';
             this.obj.item.regexSign = 'g';
             this.obj.item.regexReplacePattern = '$1-$2-$3'
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
       } // Regex options
@@ -378,19 +378,19 @@ struct NameBlock {
         menuButton({
           text: `󰁽  ${resource2String($r('app.string.block_bare_name_case_original'), this.context)}`, onClickAction: () => {
             this.obj.item.caseMode = meowCaseMode.ORIGINAL;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
           text: `󰃘  ${resource2String($r('app.string.block_bare_name_case_upper'), this.context)}`, onClickAction: () => {
             this.obj.item.caseMode = meowCaseMode.UPPER;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
           text: `󰃛  ${resource2String($r('app.string.block_bare_name_case_lower'), this.context)}`, onClickAction: () => {
             this.obj.item.caseMode = meowCaseMode.LOWER;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
       } // Text options
@@ -400,25 +400,25 @@ struct NameBlock {
         menuButton({
           text: `󰛌  ${resource2String($r('app.string.block_date_default_builder'), this.context)}`, onClickAction: () => {
             this.obj.item.dateTimeCustomFormat = false;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
           text: `󰅌  ${resource2String($r('app.string.block_date_custom_builder'), this.context)}`, onClickAction: () => {
             this.obj.item.dateTimeCustomFormat = true;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
           text: `󰀫  ${resource2String($r('app.string.block_date_fixed_length'), this.context)}`, onClickAction: () => {
             this.obj.item.dateFixedLength = true;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
         menuButton({
           text: `󰀷  ${resource2String($r('app.string.block_date_var_length'), this.context)}`, onClickAction: () => {
             this.obj.item.dateFixedLength = false;
-            this.myMeowHonk.refresh();
+            this.myMeowHonk.requestRefresh();
           }
         })
       } // Date options
@@ -428,7 +428,7 @@ struct NameBlock {
         .fontColor($r('sys.color.warning'))
         .onClick(() => {
           this.myMeowHonk.blocks.splice(this.obj.index, 1);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         })
         .padding(8)
         .hoverEffect(HoverEffect.Highlight)

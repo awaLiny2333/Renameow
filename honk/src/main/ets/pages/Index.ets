@@ -21,6 +21,7 @@ struct Index {
   // UI
   @Local render: boolean = false;
   @Local picking: boolean | undefined = undefined;
+  @Local progress: string = '';
   // Runtime
   @Local renaming: boolean = false;
   context: Context = this.getUIContext().getHostContext()!;
@@ -42,7 +43,7 @@ struct Index {
           Scroll() {
             Row({ space: 8 }) {
               Button(`󰀵 ${resource2String($r('app.string.add_file'), this.context)}`)
-                .enabled(!this.picking)
+                .enabled(!this.picking && !this.renaming)
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
                   this.picking = true;
@@ -60,20 +61,28 @@ struct Index {
                   this.myMeowHonk.files = [];
                 })
 
-              Button(`󰀓 ${resource2String($r('app.string.rename'), this.context)} (${this.myMeowHonk.files.length})`)
+              Button(`󰀓 ${resource2String($r('app.string.rename'), this.context)} (${this.myMeowHonk.files.length}${this.progress})`)
                 .enabled(!this.renaming)
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
                   this.renaming = true;
-                  this.myMeowHonk.submitRename().then((result) => {
-                    this.renaming = false;
-                    if (result == submitRenameResult.SUCCEED) {
-                      // OK
-                      this.toast(`${resource2String($r('app.string.executed'), this.context)}`);
-                    } else if (result == submitRenameResult.DUPLICATED_NAME) {
-                      this.toast($r('app.string.fail_duplicated'));
-                    }
+                  this.myMeowHonk.submitRename((progress) => {
+                    this.progress = ', ' + (progress * 100).toFixed(2) + '%';
                   })
+                    .then((result) => {
+                      this.renaming = false;
+                      if (result == submitRenameResult.SUCCEED) {
+                        // OK
+                        this.toast(`${resource2String($r('app.string.executed'), this.context)}`);
+                      } else if (result == submitRenameResult.DUPLICATED_NAME) {
+                        this.toast($r('app.string.fail_duplicated'));
+                      } else if (result == submitRenameResult.WAITING_FOR_NAMES) {
+                        this.toast($r('app.string.fail_waiting_for_names'));
+                      }
+                      // Refresh blur
+                      this.picking = undefined;
+                      this.picking = false;
+                    })
                 })
 
               Button(`󰓞 ${resource2String($r('app.string.privacy_policy'), this.context)}`)
@@ -158,19 +167,25 @@ struct Index {
       const data = e.getData().getRecords();
       let paths: string[] = [];
       for (let idx = 0; idx < data.length; idx++) {
-        const dataItem = data[idx];
-        const dataTypes = dataItem.getTypes();
-        if (dataTypes.includes(uniformTypeDescriptor.UniformDataType.FILE_URI)) {
-          // Includes file uri
-          const fileUriUds = dataItem.getEntry(uniformTypeDescriptor.UniformDataType.FILE_URI) as uniformDataStruct.FileUri;
-          const uri = fileUriUds.oriUri;
-          meow(`uri=[${uri}]`, 'processDrop][Index', meowLevel.INFO);
-          paths.push(uri_2_path(uri));
-        }
+        const fileUriUds = data[idx].getEntry(uniformTypeDescriptor.UniformDataType.FILE_URI) as uniformDataStruct.FileUri;
+        // meow(`uri=[${uri}]`, 'processDrop][Index', meowLevel.INFO);
+        paths.push(uri_2_path(fileUriUds.oriUri));
       }
+      meow(`Record paths array built!`, 'processDrop][Index', meowLevel.WARN);
       this.myMeowHonk.addFiles(paths);
+      this.progress = '';
+      meow(`Files added!`, 'processDrop][Index', meowLevel.WARN);
     } catch (e) {
       meow(`const data = e.getData(); Failed: ${e}`, 'processDrop][Index', meowLevel.ERROR);
+    }
+  }
+
+  @Monitor('myMeowFreeWindowModeStatus.onFocus')
+  comeBack() {
+    if (this.myMeowFreeWindowModeStatus.onFocus) {
+      setTimeout(() => {
+        this.myMeowHonk.requestRefresh();
+      }, 100)
     }
   }
 }

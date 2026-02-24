@@ -31,13 +31,14 @@ struct FilesList {
             }
           })
         })
+        .virtualScroll()
         .key((obj: meowFile) => {
           return obj.path;
         })
         .onMove((from: number, to: number) => {
           let tmp = this.myMeowHonk.files.splice(from, 1);
           this.myMeowHonk.files.splice(to, 0, tmp[0]);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         })
 
       ListItem().height(this.myMeowAvoid.bottom - 8)
@@ -57,14 +58,14 @@ struct FilesList {
         .height('100%')
         .onClick(() => {
           this.myMeowHonk.files.splice(idx, 1);
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         })
         .hoverEffect(HoverEffect.Highlight)
       Text('　　󰃋　　')
         .height('100%')
         .onClick(() => {
           showInFiles(this.myMeowHonk.files[idx].path, this.context as common.UIAbilityContext)
-          this.myMeowHonk.refresh();
+          this.myMeowHonk.requestRefresh();
         })
         .hoverEffect(HoverEffect.Highlight)
     }
@@ -87,6 +88,10 @@ struct FileItem {
       if (this.fItem.operationStatus == meowFileStatus.READY) {
         Text($r('app.string.status_ready'))
           .fontColor($r('app.color.meow_brand'))
+          .fontWeight(FontWeight.Bolder)
+      } else if (this.fItem.operationStatus == meowFileStatus.PROCESSING) {
+        Text($r('app.string.status_processing'))
+          .fontColor($r('sys.color.alert'))
           .fontWeight(FontWeight.Bolder)
       } else if (this.fItem.operationStatus == meowFileStatus.SUCCESS) {
         Text($r('app.string.status_succeed'))

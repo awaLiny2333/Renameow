@@ -3,11 +3,12 @@ import { meowFile, meowFileStatus } from './meowFile';
 import { fileIo } from '@kit.CoreFileKit';
 import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
 import { addUnitsToSizeBytes, path_2_uri, pickDirectory } from '../catstypicalframework/utils/storage';
-import { Configuration } from '@kit.ArkUI';
+import { realRefreshAsync } from './fileNameBuilder';
 
 export enum submitRenameResult {
   SUCCEED = 0,
   DUPLICATED_NAME = 1,
+  WAITING_FOR_NAMES = 2,
 }
 
 @ObservedV2
@@ -24,81 +25,28 @@ export class meowHonk {
     new meowNameBlock(meowBlockType.EXT)
   ];
   @Trace files: meowFile[] = [];
+  isLatest: boolean = true;
   authorizedFolderUris: string[] = [];
 
-  private buildOneFileName(fileIdx: number) {
-    let f = this.files[fileIdx];
-    let newFileNameBlocks: string[] = [];
-    for (let woof = 0; woof < this.blocks.length; woof++) {
-      const b = this.blocks[woof];
-      let thisPart: string = '';
-      // Put this part
-      if (b.type == meowBlockType.TEXT) {
-        thisPart = b.textContent;
-      } else if (b.type == meowBlockType.INDEX) {
-        thisPart = (fileIdx * b.indexStepLength + b.indexStart).toString();
-      } else if (b.type == meowBlockType.EXT) {
-        thisPart = f.originalExtensionName;
-      } else if (b.type == meowBlockType.BARE_NAME) {
-        thisPart = f.originalBareName;
-      } else if (b.type == meowBlockType.SIZE) {
-        const fSize = f.fileStat?.size || -1;
-        const useDecimal = b.dataMode == meowDataMode.BYTES_1000;
-        thisPart = addUnitsToSizeBytes(fSize, useDecimal, b.dataDecimalPlaces, b.connector);
-      } else if (b.type == meowBlockType.REGEX) {
-        const sign = b.regexSign;
-        const exp = b.textContent;
-        try {
-          // Match mode
-          const matchResult = f.originalFullName.match(new RegExp(exp, sign));
-          if (matchResult) {
-            thisPart = matchResult[0];
+  requestRefresh() {
+    this.isLatest = false;
+    realRefreshAsync(JSON.parse(JSON.stringify(this.files).replace(/__ob_/g, '')), JSON.parse(JSON.stringify(this.blocks).replace(/__ob_/g, ''))) // 真没招了 :O
+      .then((result) => {
+        if (result) {
+          for (let idx = 0; idx < result.length; idx++) {
+            this.files[idx].resultName = result[idx];
           }
-
-          if (b.regexIsReplaceMode) {
-            // Replace mode
-            const formatted = thisPart.replace(new RegExp(exp, sign), b.regexReplacePattern);
-            thisPart = formatted;
-            meow(`const formatted = "${thisPart}".replace(new RegExp("${exp}", "${sign}"), "${b.regexReplacePattern}"); Result is ${formatted}`, 'buildOneFileName', meowLevel.INFO);
-          } else {
-            meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Result is ${matchResult}`, 'buildOneFileName', meowLevel.INFO);
-          }
-
-        } catch (e) {
-          meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Failed: ${e}`, 'buildOneFileName', meowLevel.WARN);
         }
-      } else if (b.type == meowBlockType.MTIME) {
-        const d = new Date(f.fileStat!.mtime * 1000);
-        thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
-      } else if (b.type == meowBlockType.CTIME) {
-        const d = new Date(f.fileStat!.ctime * 1000);
-        thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
-      } else if (b.type == meowBlockType.MDATE) {
-        const d = new Date(f.fileStat!.mtime * 1000);
-        thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
-      } else if (b.type == meowBlockType.CDATE) {
-        const d = new Date(f.fileStat!.ctime * 1000);
-        thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
-      }
-      // Text case
-      thisPart = meowHonk.addCase(thisPart, b.caseMode);
-      newFileNameBlocks.push(thisPart!);
-    }
-    return newFileNameBlocks.join('');
+        this.isLatest = true;
+      })
   }
 
-  refresh() {
-    for (let index = 0; index < this.files.length; index++) {
-      try {
-        let resultName = this.buildOneFileName(index);
-        this.files[index].resultName = resultName;
-      } catch (e) {
-        meow(`resultName = this.buildOneFileName(${index}); Failed: ${e}`, 'meowHonk][refresh', meowLevel.ERROR);
-      }
+  async submitRename(callback: (data: number) => void) {
+    // Keep names latest
+    if (!this.isLatest) {
+      return submitRenameResult.WAITING_FOR_NAMES;
     }
-  }
 
-  async submitRename() {
     // Check
     if (hasDuplicateResultName(this.files)) {
       return submitRenameResult.DUPLICATED_NAME;
@@ -123,10 +71,13 @@ export class meowHonk {
       const tempNewFilePath = f.path + '_' + Date.now().toString() + '_' + index.toString();
 
       try {
+        f.operationStatus = meowFileStatus.PROCESSING;
         await fileIo.rename(f.path, tempNewFilePath);
         f.path = tempNewFilePath;
-        f.originalFullName = f.resultName;
-        f.operationStatus = meowFileStatus.SUCCESS;
+        // f.originalFullName = f.resultName;
+        if (index % 20 == 0) {
+          callback(index / this.files.length / 2);
+        }
       } catch (e) {
         meow(`fileIo.renameSync("${f.path}", "${tempNewFilePath}") Failed: ${e}`, 'submitRename][pre', meowLevel.ERROR);
         if ((e as BusinessError).code == 13900001) {
@@ -147,6 +98,9 @@ export class meowHonk {
         f.path = newFilePath;
         f.originalFullName = f.resultName;
         f.operationStatus = meowFileStatus.SUCCESS;
+        if (index % 20 == 0) {
+          callback((1 + index / this.files.length) / 2);
+        }
       } catch (e) {
         meow(`fileIo.renameSync("${f.path}", "${newFilePath}") Failed: ${e}`, 'submitRename', meowLevel.ERROR);
         if ((e as BusinessError).code == 13900001) {
@@ -157,31 +111,28 @@ export class meowHonk {
       }
     }
 
-    this.refresh();
+    callback(1);
+
+    this.requestRefresh();
     return submitRenameResult.SUCCEED;
   }
 
-  addFiles(r: string[]) {
-    for (let index = 0; index < r.length; index++) {
-      const filePath = r[index];
+  addFiles(newPaths: string[]) {
+    // Create a Set of existing paths for fast duplicate checking
+    const existingPaths = new Set(this.files.map(file => file.path));
+    const filesToAdd: meowFile[] = [];
 
-      // Check duplicated
-      let duplicated = false;
-      for (let index = 0; index < this.files.length; index++) {
-        if (this.files[index].path == filePath) {
-          duplicated = true;
-          break;
-        }
+    for (const filePath of newPaths) {
+      if (!existingPaths.has(filePath)) {
+        filesToAdd.push(new meowFile(filePath));
+        existingPaths.add(filePath); // prevent duplicates within newPaths
       }
-      if (duplicated) {
-        continue;
-      }
-
-      // Push
-      this.files.push(new meowFile(filePath))
     }
 
-    this.refresh();
+    if (filesToAdd.length > 0) {
+      this.files.push(...filesToAdd);
+      this.requestRefresh(); // only refresh when changes occur
+    }
   }
 
   static addCase(thisPart: string, caseMode: meowCaseMode) {
@@ -192,6 +143,73 @@ export class meowHonk {
     }
     return thisPart;
   }
+}
+
+/**
+ * Build a file name.
+ * @param f The file item.
+ * @param fileIdx The index of this file in the entire list.
+ * @param blocks The rule blocks.
+ * @returns A string, the formatted result file name.
+ * */
+export function buildOneFileName(f: meowFile, fileIdx: number, blocks: meowNameBlock[]) {
+  let newFileNameBlocks: string[] = [];
+  for (let woof = 0; woof < blocks.length; woof++) {
+    const b = blocks[woof];
+    let thisPart: string = '';
+    // Put this part
+    if (b.type == meowBlockType.TEXT) {
+      thisPart = b.textContent;
+    } else if (b.type == meowBlockType.INDEX) {
+      thisPart = (fileIdx * b.indexStepLength + b.indexStart).toString();
+    } else if (b.type == meowBlockType.EXT) {
+      thisPart = f.originalExtensionName;
+    } else if (b.type == meowBlockType.BARE_NAME) {
+      thisPart = f.originalBareName;
+    } else if (b.type == meowBlockType.SIZE) {
+      const fSize = f.fileStat?.size || -1;
+      const useDecimal = b.dataMode == meowDataMode.BYTES_1000;
+      thisPart = addUnitsToSizeBytes(fSize, useDecimal, b.dataDecimalPlaces, b.connector);
+    } else if (b.type == meowBlockType.REGEX) {
+      const sign = b.regexSign;
+      const exp = b.textContent;
+      try {
+        // Match mode
+        const matchResult = f.originalFullName.match(new RegExp(exp, sign));
+        if (matchResult) {
+          thisPart = matchResult[0];
+        }
+
+        if (b.regexIsReplaceMode) {
+          // Replace mode
+          const formatted = thisPart.replace(new RegExp(exp, sign), b.regexReplacePattern);
+          thisPart = formatted;
+          meow(`const formatted = "${thisPart}".replace(new RegExp("${exp}", "${sign}"), "${b.regexReplacePattern}"); Result is ${formatted}`, 'buildOneFileName', meowLevel.INFO);
+        } else {
+          meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Result is ${matchResult}`, 'buildOneFileName', meowLevel.INFO);
+        }
+
+      } catch (e) {
+        meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Failed: ${e}`, 'buildOneFileName', meowLevel.WARN);
+      }
+    } else if (b.type == meowBlockType.MTIME) {
+      const d = new Date(f.fileStat!.mtime * 1000);
+      thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
+    } else if (b.type == meowBlockType.CTIME) {
+      const d = new Date(f.fileStat!.ctime * 1000);
+      thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
+    } else if (b.type == meowBlockType.MDATE) {
+      const d = new Date(f.fileStat!.mtime * 1000);
+      thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
+    } else if (b.type == meowBlockType.CDATE) {
+      const d = new Date(f.fileStat!.ctime * 1000);
+      thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
+    }
+    // Text case
+    thisPart = meowHonk.addCase(thisPart, b.caseMode);
+    newFileNameBlocks.push(thisPart!);
+  }
+  return newFileNameBlocks.join('');
 }
 
 /**

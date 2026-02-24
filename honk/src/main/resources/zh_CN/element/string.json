@@ -259,6 +259,14 @@
     {
       "name": "block_time_custom_builder_placeholder",
       "value": "($h $m $s)"
+    },
+    {
+      "name": "status_processing",
+      "value": "处理中"
+    },
+    {
+      "name": "fail_waiting_for_names",
+      "value": "失败：请稍候，文件名处理中……"
     }
   ]
 }
