@@ -231,6 +231,34 @@
     {
       "name": "block_dangerous",
       "value": "☆⌒(*＾-゜)v"
+    },
+    {
+      "name": "block_date_custom_builder",
+      "value": "Custom Format"
+    },
+    {
+      "name": "block_date_custom_builder_placeholder",
+      "value": "($d $m $y)"
+    },
+    {
+      "name": "block_date_default_builder",
+      "value": "Default Format"
+    },
+    {
+      "name": "block_menu_date_options",
+      "value": "Date Time Options"
+    },
+    {
+      "name": "block_date_fixed_length",
+      "value": "Fixed Length Strings (e.g. 02-01-2026, 09:01:01)"
+    },
+    {
+      "name": "block_date_var_length",
+      "value": "Dynamic Length Strings (e.g. 2-1-2026, 9:1:1)"
+    },
+    {
+      "name": "block_time_custom_builder_placeholder",
+      "value": "($h $m $s)"
     }
   ]
 }

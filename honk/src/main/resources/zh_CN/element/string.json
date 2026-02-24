@@ -231,6 +231,34 @@
     {
       "name": "block_dangerous",
       "value": "☆⌒(*＾-゜)v"
+    },
+    {
+      "name": "block_date_custom_builder",
+      "value": "自定格式"
+    },
+    {
+      "name": "block_date_custom_builder_placeholder",
+      "value": "($y $m $d)"
+    },
+    {
+      "name": "block_date_default_builder",
+      "value": "默认格式"
+    },
+    {
+      "name": "block_menu_date_options",
+      "value": "日期时间选项"
+    },
+    {
+      "name": "block_date_fixed_length",
+      "value": "字符串固定长度（如 2026-02-01，09:01:01）"
+    },
+    {
+      "name": "block_date_var_length",
+      "value": "字符串动态长度（如 2026-2-1，9:1:1）"
+    },
+    {
+      "name": "block_time_custom_builder_placeholder",
+      "value": "($h $m $s)"
     }
   ]
 }

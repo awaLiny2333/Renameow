@@ -44,7 +44,7 @@ struct Index {
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
                   this.picking = true;
-                  fileDocumentPick2Path([], 233).then((r) => {
+                  fileDocumentPick2Path([], 500).then((r) => {
                     if (r.succeed) {
                       this.myMeowHonk.addFiles(r.sourcePaths!);
                     }

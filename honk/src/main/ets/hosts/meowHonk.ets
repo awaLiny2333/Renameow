@@ -71,16 +71,16 @@ export class meowHonk {
         }
       } else if (b.type == meowBlockType.MTIME) {
         const d = new Date(f.fileStat!.mtime * 1000);
-        thisPart = d.toLocaleTimeString(deviceLocale).replaceAll(/[: ]/g, b.connector);
+        thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
       } else if (b.type == meowBlockType.CTIME) {
         const d = new Date(f.fileStat!.ctime * 1000);
-        thisPart = d.toLocaleTimeString(deviceLocale).replaceAll(/[: ]/g, b.connector);
+        thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
       } else if (b.type == meowBlockType.MDATE) {
         const d = new Date(f.fileStat!.mtime * 1000);
-        thisPart = d.toLocaleDateString(deviceLocale).replaceAll(/[/]/g, b.connector);
+        thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
       } else if (b.type == meowBlockType.CDATE) {
         const d = new Date(f.fileStat!.ctime * 1000);
-        thisPart = d.toLocaleDateString(deviceLocale).replaceAll(/[/]/g, b.connector);
+        thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
       }
       // Text case
       thisPart = meowHonk.addCase(thisPart, b.caseMode);
@@ -91,13 +91,12 @@ export class meowHonk {
 
   refresh() {
     for (let index = 0; index < this.files.length; index++) {
-      let resultName = '';
       try {
-        resultName = this.buildOneFileName(index);
+        let resultName = this.buildOneFileName(index);
+        this.files[index].resultName = resultName;
       } catch (e) {
         meow(`resultName = this.buildOneFileName(${index}); Failed: ${e}`, 'meowHonk][refresh', meowLevel.ERROR);
       }
-      this.files[index].resultName = resultName;
     }
   }
 
@@ -232,4 +231,58 @@ function getUniqueByResultName(arr: meowFile[]): string[] {
   }
 
   return unique;
+}
+
+/**
+ * 格式化日期对象为字符串。
+ *
+ * @param d - 要格式化的日期对象。
+ * @param dateCustomFormat - 是否使用自定义格式。如果为 true，则使用 textContent 参数作为格式模板；否则使用默认的 '$y-$m-$d' 格式。
+ * @param textContent - 自定义格式字符串，可以包含占位符 '$y'（年份）、'$m'（月份）、'$d'（日期）。仅在 dateCustomFormat 为 true 时有效。
+ * @param dateFixedLength - 是否将月份和日期格式化为固定两位长度。如果为 true，则月份和日期不足两位时补前导零。
+ * @returns 格式化后的日期字符串。
+ *
+ * @example
+* // 返回 "2026-2-3"
+ * dateFormatter(new Date(2026, 1, 3), false, '', false);
+ *
+ * @example
+* // 返回 "2026-02-03"
+ * dateFormatter(new Date(2026, 1, 3), false, '', true);
+ *
+ * @example
+* // 返回 "Year: 2026, Month: 02, Day: 03"
+ * dateFormatter(new Date(2026, 1, 3), true, 'Year: $y, Month: $m, Day: $d', true);
+ *
+ * @author DeepSeek Web @ Feb 24 2026
+ */
+function dateFormatter(d: Date, dateCustomFormat: boolean, textContent: string, dateFixedLength: boolean) {
+  let year = d.getFullYear().toString();
+  let month = (d.getMonth() + 1).toString();
+  let day = d.getDate().toString();
+
+  if (dateFixedLength) {
+    month = month.padStart(2, '0');
+    day = day.padStart(2, '0');
+    // 年份通常是四位，无需补零；若需固定四位年份，可取消下一行的注释
+    // year = year.padStart(4, '0');
+  }
+
+  const format = dateCustomFormat ? textContent : '$y-$m-$d';
+  return format.replaceAll('$y', year).replaceAll('$m', month).replaceAll('$d', day);
+}
+
+function timeFormatter(d: Date, timeCustomFormat: boolean, textContent: string, timeFixedLength: boolean) {
+  let hours = d.getHours().toString(); // 24小时制
+  let minutes = d.getMinutes().toString();
+  let seconds = d.getSeconds().toString();
+
+  if (timeFixedLength) {
+    hours = hours.padStart(2, '0');
+    minutes = minutes.padStart(2, '0');
+    seconds = seconds.padStart(2, '0');
+  }
+
+  const format = timeCustomFormat ? textContent : '$h:$m:$s';
+  return format.replaceAll('$h', hours).replaceAll('$m', minutes).replaceAll('$s', seconds);
 }

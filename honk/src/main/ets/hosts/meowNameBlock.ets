@@ -35,6 +35,8 @@ export class meowNameBlock {
   @Trace regexIsReplaceMode: boolean = false;
   @Trace regexSign: string = '';
   @Trace regexReplacePattern: string = '';
+  @Trace dateTimeCustomFormat: boolean = false;
+  @Trace dateFixedLength: boolean = true;
   // Info
   static textTypes = [meowBlockType.BARE_NAME, meowBlockType.TEXT, meowBlockType.EXT, meowBlockType.REGEX, meowBlockType.MTIME, meowBlockType.CTIME];
   static timeTypes = [meowBlockType.MTIME, meowBlockType.CTIME];

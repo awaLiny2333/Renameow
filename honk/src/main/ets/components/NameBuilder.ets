@@ -115,7 +115,7 @@ struct NameBuilder {
       menuButton({
         text: `󰏝  ${resource2String($r('app.string.block_last_modification_time'), this.context)}`, onClickAction: () => {
           let b = new meowNameBlock(meowBlockType.MTIME);
-          b.connector = '-';
+          b.textContent = '$h:$m:$s';
           this.myMeowHonk.blocks.push(b);
           this.myMeowHonk.refresh();
         }
@@ -123,7 +123,7 @@ struct NameBuilder {
       menuButton({
         text: `󰏝  ${resource2String($r('app.string.block_creation_time'), this.context)}`, onClickAction: () => {
           let b = new meowNameBlock(meowBlockType.CTIME);
-          b.connector = '-';
+          b.textContent = '$h:$m:$s';
           this.myMeowHonk.blocks.push(b);
           this.myMeowHonk.refresh();
         }
@@ -131,7 +131,7 @@ struct NameBuilder {
       menuButton({
         text: `󰏚  ${resource2String($r('app.string.block_last_modification_date'), this.context)}`, onClickAction: () => {
           let b = new meowNameBlock(meowBlockType.MDATE);
-          b.connector = '-';
+          b.textContent = '$y-$m-$d';
           this.myMeowHonk.blocks.push(b);
           this.myMeowHonk.refresh();
         }
@@ -139,7 +139,7 @@ struct NameBuilder {
       menuButton({
         text: `󰏚  ${resource2String($r('app.string.block_creation_date'), this.context)}`, onClickAction: () => {
           let b = new meowNameBlock(meowBlockType.CDATE);
-          b.connector = '-';
+          b.textContent = '$y-$m-$d';
           this.myMeowHonk.blocks.push(b);
           this.myMeowHonk.refresh();
         }
@@ -256,37 +256,20 @@ struct NameBlock {
         }
       } else if (this.obj.item.type == meowBlockType.MTIME) {
         Text(`󰏝 ${resource2String($r('app.string.block_last_modification_time'), this.context)}`)
-        meowTextInput({
-          text: this.obj.item.connector,
-          placeholder: $r('app.string.connector_placeholder'), onClickAction: (e) => {
-            this.obj.item.connector = e;
-            this.myMeowHonk.refresh();
-          }
-        })
       } else if (this.obj.item.type == meowBlockType.CTIME) {
         Text(`󰏝 ${resource2String($r('app.string.block_creation_time'), this.context)}`)
-        meowTextInput({
-          text: this.obj.item.connector,
-          placeholder: $r('app.string.connector_placeholder'), onClickAction: (e) => {
-            this.obj.item.connector = e;
-            this.myMeowHonk.refresh();
-          }
-        })
       } else if (this.obj.item.type == meowBlockType.MDATE) {
         Text(`󰏚 ${resource2String($r('app.string.block_last_modification_date'), this.context)}`)
-        meowTextInput({
-          text: this.obj.item.connector,
-          placeholder: $r('app.string.connector_placeholder'), onClickAction: (e) => {
-            this.obj.item.connector = e;
-            this.myMeowHonk.refresh();
-          }
-        })
       } else if (this.obj.item.type == meowBlockType.CDATE) {
         Text(`󰏚 ${resource2String($r('app.string.block_creation_date'), this.context)}`)
+      }
+
+      if (this.obj.item.dateTimeCustomFormat) {
         meowTextInput({
-          text: this.obj.item.connector,
-          placeholder: $r('app.string.connector_placeholder'), onClickAction: (e) => {
-            this.obj.item.connector = e;
+          text: this.obj.item.textContent,
+          placeholder: (meowNameBlock.dateTypes.includes(this.obj.item.type) ? $r('app.string.block_date_custom_builder_placeholder') : $r('app.string.block_time_custom_builder_placeholder')),
+          onClickAction: (e) => {
+            this.obj.item.textContent = e;
             this.myMeowHonk.refresh();
           }
         })
@@ -323,7 +306,7 @@ struct NameBlock {
   @Builder
   contextMenuBuilder() {
     Column() {
-      menuTitle({ title: $r('app.string.block_menu_block_options') }) // Block Actions
+      // menuTitle({ title: $r('app.string.block_menu_block_options') }) // Block Actions
 
       Text(`󰅑  ${resource2String($r('app.string.block_duplicate'), this.context)}`)
         .onClick(() => {
@@ -412,8 +395,35 @@ struct NameBlock {
         })
       } // Text options
 
-      menuTitle({ title: $r('app.string.block_dangerous') })
+      if (meowNameBlock.dateTypes.includes(this.obj.item.type) || meowNameBlock.timeTypes.includes(this.obj.item.type)) {
+        menuTitle({ title: $r('app.string.block_menu_date_options') })
+        menuButton({
+          text: `󰛌  ${resource2String($r('app.string.block_date_default_builder'), this.context)}`, onClickAction: () => {
+            this.obj.item.dateTimeCustomFormat = false;
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰅌  ${resource2String($r('app.string.block_date_custom_builder'), this.context)}`, onClickAction: () => {
+            this.obj.item.dateTimeCustomFormat = true;
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰀫  ${resource2String($r('app.string.block_date_fixed_length'), this.context)}`, onClickAction: () => {
+            this.obj.item.dateFixedLength = true;
+            this.myMeowHonk.refresh();
+          }
+        })
+        menuButton({
+          text: `󰀷  ${resource2String($r('app.string.block_date_var_length'), this.context)}`, onClickAction: () => {
+            this.obj.item.dateFixedLength = false;
+            this.myMeowHonk.refresh();
+          }
+        })
+      } // Date options
 
+      menuTitle({ title: $r('app.string.block_dangerous') })
       Text(`󰀁  ${resource2String($r('app.string.block_delete'), this.context)}`)
         .fontColor($r('sys.color.warning'))
         .onClick(() => {
