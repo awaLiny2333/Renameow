@@ -6,7 +6,7 @@
     "mainElement": "HonkAbility",
     "deviceTypes": [
 //      "phone",
-      "tablet",
+//      "tablet",
       "2in1"
     ],
     "deliveryWithInstall": true,
