@@ -2,6 +2,8 @@ import { AppStorageV2, LengthMetrics } from '@kit.ArkUI';
 import { meowHonk } from '../hosts/meowHonk';
 import { defaultRoundedRadius, meowAvoid, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
 import { meowFile, meowFileStatus } from '../hosts/meowFile';
+import { showInFiles } from '../catstypicalframework/utils/storage';
+import { common } from '@kit.AbilityKit';
 
 @ComponentV2
 struct FilesList {
@@ -24,7 +26,7 @@ struct FilesList {
           .swipeAction({
             end: {
               builder: () => {
-                this.fileDeleteBuilder(obj.index)
+                this.fileSwipeBuilder(obj.index)
               },
             }
           })
@@ -49,21 +51,29 @@ struct FilesList {
   }
 
   @Builder
-  fileDeleteBuilder(idx: number) {
-    Text('　　󰀁　　')
-      .padding(8)
-      .height('100%')
-      .onClick(() => {
-        this.myMeowHonk.files.splice(idx, 1);
-        this.myMeowHonk.refresh();
-      })
-      .backgroundColor($r('app.color.meow_sub_sub'))
-      .margin({ left: 8 })
-      .hoverEffect(HoverEffect.Highlight)
-      .padding(10)
-      .borderRadius(defaultRoundedRadius)
-      .borderWidth(1)
-      .borderColor($r('sys.color.icon_fourth'))
+  fileSwipeBuilder(idx: number) {
+    Row() {
+      Text('　　󰀁　　')
+        .height('100%')
+        .onClick(() => {
+          this.myMeowHonk.files.splice(idx, 1);
+          this.myMeowHonk.refresh();
+        })
+        .hoverEffect(HoverEffect.Highlight)
+      Text('　　󰃋　　')
+        .height('100%')
+        .onClick(() => {
+          showInFiles(this.myMeowHonk.files[idx].path, this.context as common.UIAbilityContext)
+          this.myMeowHonk.refresh();
+        })
+        .hoverEffect(HoverEffect.Highlight)
+    }
+    .clip(true)
+    .backgroundColor($r('app.color.meow_sub'))
+    .margin({ left: 8 })
+    .borderRadius(defaultRoundedRadius)
+    .borderWidth(1)
+    .borderColor($r('sys.color.icon_fourth'))
   }
 }
 

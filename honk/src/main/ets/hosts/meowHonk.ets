@@ -123,7 +123,7 @@ export class meowHonk {
     // Pre Action Action
     for (let index = 0; index < this.files.length; index++) {
       let f = this.files[index];
-      const tempNewFilePath = f.folderPath + '/' + Date.now().toString() + '_' + index.toString();
+      const tempNewFilePath = f.path + '_' + Date.now().toString() + '_' + index.toString();
 
       try {
         await fileIo.rename(f.path, tempNewFilePath);
