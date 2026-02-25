@@ -17,7 +17,9 @@ export class meowFile {
   @Trace originalFullName: string;
   @Trace originalBareName: string;
   @Trace originalExtensionName: string;
-  @Trace fileStat: fileIo.Stat | undefined;
+  @Trace size: number = -1;
+  @Trace ctime: number = 0;
+  @Trace mtime: number = 0;
   // Use
   @Trace resultName: string = '';
   @Trace operationStatus: meowFileStatus = meowFileStatus.READY;
@@ -47,9 +49,12 @@ export class meowFile {
 
     // File info
     try {
-      this.fileStat = fileIo.statSync(path);
+      const fileStat = fileIo.statSync(path);
+      this.size = fileStat.size;
+      this.ctime = fileStat.ctime;
+      this.mtime = fileStat.mtime;
     } catch (e) {
-      meow(`this.fileStat = fileIo.statSync(path); Failed: ${e}`, 'meowFile', meowLevel.ERROR);
+      meow(`const fileStat = fileIo.statSync(path); Failed: ${e}`, 'meowFile', meowLevel.ERROR);
     }
   }
 }

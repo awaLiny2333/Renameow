@@ -167,7 +167,7 @@ export function buildOneFileName(f: meowFile, fileIdx: number, blocks: meowNameB
     } else if (b.type == meowBlockType.BARE_NAME) {
       thisPart = f.originalBareName;
     } else if (b.type == meowBlockType.SIZE) {
-      const fSize = f.fileStat?.size || -1;
+      const fSize = f.size;
       const useDecimal = b.dataMode == meowDataMode.BYTES_1000;
       thisPart = addUnitsToSizeBytes(fSize, useDecimal, b.dataDecimalPlaces, b.connector);
     } else if (b.type == meowBlockType.REGEX) {
@@ -184,25 +184,24 @@ export function buildOneFileName(f: meowFile, fileIdx: number, blocks: meowNameB
           // Replace mode
           const formatted = thisPart.replace(new RegExp(exp, sign), b.regexReplacePattern);
           thisPart = formatted;
-          meow(`const formatted = "${thisPart}".replace(new RegExp("${exp}", "${sign}"), "${b.regexReplacePattern}"); Result is ${formatted}`, 'buildOneFileName', meowLevel.INFO);
-        } else {
-          meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Result is ${matchResult}`, 'buildOneFileName', meowLevel.INFO);
+          // meow(`const formatted = "${thisPart}".replace(new RegExp("${exp}", "${sign}"), "${b.regexReplacePattern}"); Result is ${formatted}`, 'buildOneFileName', meowLevel.INFO);
         }
+        // meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Result is ${matchResult}`, 'buildOneFileName', meowLevel.INFO);
 
       } catch (e) {
         meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Failed: ${e}`, 'buildOneFileName', meowLevel.WARN);
       }
     } else if (b.type == meowBlockType.MTIME) {
-      const d = new Date(f.fileStat!.mtime * 1000);
+      const d = new Date(f.mtime * 1000);
       thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     } else if (b.type == meowBlockType.CTIME) {
-      const d = new Date(f.fileStat!.ctime * 1000);
+      const d = new Date(f.ctime * 1000);
       thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     } else if (b.type == meowBlockType.MDATE) {
-      const d = new Date(f.fileStat!.mtime * 1000);
+      const d = new Date(f.mtime * 1000);
       thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     } else if (b.type == meowBlockType.CDATE) {
-      const d = new Date(f.fileStat!.ctime * 1000);
+      const d = new Date(f.ctime * 1000);
       thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     }
     // Text case
@@ -270,7 +269,7 @@ function getUniqueByResultName(arr: meowFile[]): string[] {
 * // 返回 "Year: 2026, Month: 02, Day: 03"
  * dateFormatter(new Date(2026, 1, 3), true, 'Year: $y, Month: $m, Day: $d', true);
  *
- * @author DeepSeek Web @ Feb 24 2026
+ * @author DeepSeek Web @ Feb 25 2026
  */
 function dateFormatter(d: Date, dateCustomFormat: boolean, textContent: string, dateFixedLength: boolean) {
   let year = d.getFullYear().toString();
@@ -278,27 +277,50 @@ function dateFormatter(d: Date, dateCustomFormat: boolean, textContent: string, 
   let day = d.getDate().toString();
 
   if (dateFixedLength) {
-    month = month.padStart(2, '0');
-    day = day.padStart(2, '0');
-    // 年份通常是四位，无需补零；若需固定四位年份，可取消下一行的注释
-    // year = year.padStart(4, '0');
+    month = month.length === 1 ? '0' + month : month;
+    day = day.length === 1 ? '0' + day : day;
   }
 
-  const format = dateCustomFormat ? textContent : '$y-$m-$d';
-  return format.replaceAll('$y', year).replaceAll('$m', month).replaceAll('$d', day);
+  if (!dateCustomFormat) {
+    return `${year}-${month}-${day}`; // 最快路径
+  }
+
+  return textContent.replace(/\$(y|m|d)/g, (_, key: string) => {
+    if (key === 'y') {
+      return year;
+    }
+    if (key === 'm') {
+      return month;
+    }
+    return day;
+  });
 }
 
 function timeFormatter(d: Date, timeCustomFormat: boolean, textContent: string, timeFixedLength: boolean) {
-  let hours = d.getHours().toString(); // 24小时制
+  let hours = d.getHours().toString();
   let minutes = d.getMinutes().toString();
   let seconds = d.getSeconds().toString();
 
   if (timeFixedLength) {
-    hours = hours.padStart(2, '0');
-    minutes = minutes.padStart(2, '0');
-    seconds = seconds.padStart(2, '0');
+    // 手动补零，比 padStart 更高效
+    hours = hours.length === 1 ? '0' + hours : hours;
+    minutes = minutes.length === 1 ? '0' + minutes : minutes;
+    seconds = seconds.length === 1 ? '0' + seconds : seconds;
   }
 
-  const format = timeCustomFormat ? textContent : '$h:$m:$s';
-  return format.replaceAll('$h', hours).replaceAll('$m', minutes).replaceAll('$s', seconds);
+  // 快速路径：默认格式 '$h:$m:$s'，直接字符串拼接
+  if (!timeCustomFormat) {
+    return `${hours}:${minutes}:${seconds}`;
+  }
+
+  // 一次正则替换，避免多次 replaceAll 扫描字符串
+  return textContent.replace(/\$(h|m|s)/g, (_, key: string) => {
+    if (key === 'h') {
+      return hours;
+    }
+    if (key === 'm') {
+      return minutes;
+    }
+    return seconds; // key === 's'
+  });
 }
