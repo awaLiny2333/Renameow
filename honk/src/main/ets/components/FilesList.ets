@@ -22,7 +22,6 @@ struct FilesList {
           ListItem() {
             FileItem({ fItem: obj.item })
           }
-          .margin({ left: 10, right: 10 })
           .swipeAction({
             end: {
               builder: () => {
@@ -43,6 +42,7 @@ struct FilesList {
 
       ListItem().height(this.myMeowAvoid.bottom - 8)
     }
+    .padding({ left: 10, right: 10 })
     // .padding(10)
     // .borderRadius(defaultRoundedRadius)
     .listDirection(Axis.Vertical)

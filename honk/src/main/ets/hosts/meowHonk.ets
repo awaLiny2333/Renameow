@@ -25,26 +25,43 @@ export class meowHonk {
     new meowNameBlock(meowBlockType.EXT)
   ];
   @Trace files: meowFile[] = [];
-  isLatest: boolean = true;
+  isNamesReady: boolean = true;
   authorizedFolderUris: string[] = [];
 
-  requestRefresh() {
-    this.isLatest = false;
-    realRefreshAsync(JSON.parse(JSON.stringify(this.files).replace(/__ob_/g, '')), JSON.parse(JSON.stringify(this.blocks).replace(/__ob_/g, ''))) // 真没招了 :O
+  async requestRefresh() {
+    if (!this.isNamesReady) {
+      meow(`Refresh REJECTED. Another task running.`, 'meowHonk][requestRefresh', meowLevel.WARN);
+      return;
+    }
+    if (this.files.length == 0) {
+      meow(`Refresh REJECTED. Files is empty.`, 'meowHonk][requestRefresh', meowLevel.WARN);
+      return;
+    }
+    const t0 = Date.now();
+    this.isNamesReady = false;
+    return realRefreshAsync(this.files, JSON.parse(JSON.stringify(this.blocks).replace(/__ob_/g, ''))) // 真没招了 :O
       .then((result) => {
         if (result) {
-          for (let idx = 0; idx < result.length; idx++) {
-            this.files[idx].resultName = result[idx];
+          let idx = 0;
+          for (const subArray of result) {
+            for (const str of subArray) {
+              this.files[idx].resultName = str;
+              idx++;
+            }
           }
         }
-        this.isLatest = true;
+        this.isNamesReady = true;
+        meow(`Refresh OK! (${Date.now() - t0} ms)`, 'meowHonk][requestRefresh', meowLevel.INFO);
+        return;
       })
   }
 
   async submitRename(callback: (data: number) => void) {
     // Keep names latest
-    if (!this.isLatest) {
+    if (!this.isNamesReady) {
       return submitRenameResult.WAITING_FOR_NAMES;
+    } else {
+      await this.requestRefresh();
     }
 
     // Check

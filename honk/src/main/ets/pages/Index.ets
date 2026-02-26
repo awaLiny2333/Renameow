@@ -118,7 +118,7 @@ struct Index {
 
           NameBuilder()
         } // Contents
-        .padding(this.myMeowAvoid)
+        .margin(this.myMeowAvoid)
       }
 
       if (this.myMeowFreeWindowModeStatus.on || this.myMeowLayout.wideMode) {
@@ -178,14 +178,17 @@ struct Index {
     } catch (e) {
       meow(`const data = e.getData(); Failed: ${e}`, 'processDrop][Index', meowLevel.ERROR);
     }
+    // Refresh blur
+    this.picking = undefined;
+    this.picking = false;
   }
 
-  @Monitor('myMeowFreeWindowModeStatus.onFocus')
-  comeBack() {
-    if (this.myMeowFreeWindowModeStatus.onFocus) {
-      setTimeout(() => {
-        this.myMeowHonk.requestRefresh();
-      }, 100)
-    }
-  }
+  // @Monitor('myMeowFreeWindowModeStatus.onFocus')
+  // comeBack() {
+  //   if (this.myMeowFreeWindowModeStatus.onFocus) {
+  //     setTimeout(() => {
+  //       this.myMeowHonk.requestRefresh();
+  //     }, 100)
+  //   }
+  // }
 }
