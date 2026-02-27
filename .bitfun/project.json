@@ -1,0 +1,100 @@
+{
+  "name": "Renameow2",
+  "description": "",
+  "projectType": "hvigor",
+  "uri": {
+    "$type": 1,
+    "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2"
+  },
+  "buildTask": "",
+  "extendConfigs": {
+    "sourceSet": [],
+    "build": []
+  },
+  "subProjects": [
+    {
+      "name": "honk",
+      "description": "",
+      "projectType": "hvigor",
+      "uri": {
+        "$type": 1,
+        "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/honk"
+      },
+      "buildTask": "",
+      "extendConfigs": {
+        "sourceSet": [],
+        "build": []
+      },
+      "subProjects": [],
+      "sourceSet": {
+        "include": {
+          "sourceFiles": [],
+          "resourceFiles": []
+        },
+        "exclude": {
+          "contentFiles": []
+        }
+      },
+      "dependencyProjects": []
+    }
+  ],
+  "sourceSet": {
+    "include": {
+      "sourceFiles": [
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/honk/src/main/ets"
+          }
+        },
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/honk/src/ohosTest/ets"
+          }
+        }
+      ],
+      "resourceFiles": []
+    },
+    "exclude": {
+      "contentFiles": [
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/oh_modules"
+          }
+        },
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/.hvigor"
+          }
+        },
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/build"
+          }
+        },
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/honk/.test"
+          }
+        },
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/honk/oh_modules"
+          }
+        },
+        {
+          "url": {
+            "$type": 1,
+            "data": "file:///storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Projects/HarmonyOS_Projects/Renameow2/honk/build"
+          }
+        }
+      ]
+    }
+  }
+}
