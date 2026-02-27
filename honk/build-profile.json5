@@ -20,14 +20,20 @@
           }
         }
       }
-    },
+    }
   ],
   "targets": [
     {
-      "name": "default"
+      "name": "default",
+      "runtimeOS": "HarmonyOS",
+      "config": {
+        "deviceType": [
+          "2in1"
+        ]
+      }
     },
     {
-      "name": "ohosTest",
+      "name": "ohosTest"
     }
   ]
 }

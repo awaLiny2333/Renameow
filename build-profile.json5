@@ -3,36 +3,36 @@
     "signingConfigs": [
       {
         "name": "default",
-        "type": "HarmonyOS",
         "material": {
-          "certpath": "C:/Users/meowDUO/.ohos/config/default_Renameow2_NymRqsUIvDe7Ku3jDiiU2M10p7ZRFMX8SBsgm02oXkg=.cer",
+          "storePassword": "00000020CEE939B574F9A4462FEB04A1D9975E41B6342B65454AEF80D33538032879CEA9C857F9DDBD89C0296DA31C61",
+          "certpath": "/storage/Users/currentUser/appdata/el2/base/com.huawei.devecostudio/files/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B2EC0F5ED593D8234795D24AC22F4AB014EEC6CC11416D3A6B1E42A4A14FF00FD8D033D237F55D6",
-          "profile": "C:/Users/meowDUO/.ohos/config/default_Renameow2_NymRqsUIvDe7Ku3jDiiU2M10p7ZRFMX8SBsgm02oXkg=.p7b",
+          "keyPassword": "00000020CEE939B574F9A4462FEB04A1D9975E41B6342B65454AEF80D33538032879CEA9C857F9DDBD89C0296DA31C61",
+          "profile": "/storage/Users/currentUser/appdata/el2/base/com.huawei.devecostudio/files/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:/Users/meowDUO/.ohos/config/default_Renameow2_NymRqsUIvDe7Ku3jDiiU2M10p7ZRFMX8SBsgm02oXkg=.p12",
-          "storePassword": "0000001B7459C166BE73F8236A0F408734226834F28207C52AE27B43DC338E2F674673F73DCAB286DF8370"
-        }
+          "storeFile": "/storage/Users/currentUser/appdata/el2/base/com.huawei.devecostudio/files/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.p12"
+        },
+        "type": "HarmonyOS"
       },
       {
         "name": "release",
         "type": "HarmonyOS",
         "material": {
-          "storeFile": "E:/linys/HarmonyOS/meowKeyStore.p12",
+          "storeFile": "/storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Releases/meowKeyStore.p12",
           "storePassword": "0000001CF54A3459333100C97FD057490A3811C52FF5F78689E4D397942A33E9A0197CC503AD62D221F90FCE",
           "keyAlias": "Renameow",
           "keyPassword": "0000001C33DCE4CB27C7269345222EEBCEC905FC74A54B76E7948EC44B2CE603057CA00EFD12762362F453C5",
           "signAlg": "SHA256withECDSA",
-          "profile": "E:/linys/HarmonyOS/Renameow/RenameowRelease.p7b",
-          "certpath": "E:/linys/HarmonyOS/Renameow/Renameow.cer"
+          "profile": "/storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Releases/Renameow/RenameowRelease.p7b",
+          "certpath": "/storage/Users/currentUser/Documents/Meow/Codes/HMOS/HarmonyOS_Releases/Renameow/Renameow.cer"
         }
       }
     ],
     "products": [
       {
         "name": "default",
-        "signingConfig": "default",
-        "targetSdkVersion": "6.0.2(22)",
+        "signingConfig": "release",
+        "targetSdkVersion": "6.0.1(21)",
         "compatibleSdkVersion": "6.0.0(20)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
@@ -45,20 +45,21 @@
       {
         "name": "release",
         "signingConfig": "release",
-        "targetSdkVersion": "6.0.2(22)",
+        "targetSdkVersion": "6.0.1(21)",
         "compatibleSdkVersion": "6.0.0(20)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
           "strictMode": {
             "caseSensitiveCheck": true,
             "useNormalizedOHMUrl": true
-          }
+          },
+          "debuggable": false
         }
       }
     ],
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
@@ -74,7 +75,7 @@
           "name": "default",
           "applyToProducts": [
             "default",
-            "release",
+            "release"
           ]
         }
       ]
