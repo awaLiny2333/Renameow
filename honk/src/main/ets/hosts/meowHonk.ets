@@ -3,12 +3,17 @@ import { meowFile, meowFileStatus } from './meowFile';
 import { fileIo } from '@kit.CoreFileKit';
 import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
 import { addUnitsToSizeBytes, path_2_uri, pickDirectory } from '../catstypicalframework/utils/storage';
-import { realRefreshAsync } from './fileNameBuilder';
+import { purifyObject, realRefreshAsync } from './fileNameBuilder';
 
-export enum submitRenameResult {
+export enum submitRenameStatus {
   SUCCEED = 0,
   DUPLICATED_NAME = 1,
   WAITING_FOR_NAMES = 2,
+}
+
+export interface submitRenameResult {
+  status: submitRenameStatus,
+  duplicatedNames?: number[][]
 }
 
 @ObservedV2
@@ -24,7 +29,9 @@ export class meowHonk {
     new meowNameBlock(meowBlockType.TEXT, '.'),
     new meowNameBlock(meowBlockType.EXT)
   ];
+  @Trace duplicatedNames: number[][] = [];
   @Trace files: meowFile[] = [];
+  pureFiles: meowFile[] = [];
   isNamesReady: boolean = true;
   authorizedFolderUris: string[] = [];
 
@@ -39,13 +46,19 @@ export class meowHonk {
     }
     const t0 = Date.now();
     this.isNamesReady = false;
-    return realRefreshAsync(this.files, JSON.parse(JSON.stringify(this.blocks).replace(/__ob_/g, ''))) // 真没招了 :O
+    return realRefreshAsync(this.pureFiles, purifyObject(this.blocks) as meowNameBlock[]) // 真没招了 :O
       .then((result) => {
+        meow(`Received result (${Date.now() - t0} ms)`, 'meowHonk][requestRefresh', meowLevel.INFO);
         if (result) {
+          // Written by DeepSeek Web @ Feb 27 2026
+          const files = this.files; // 缓存 this.files
           let idx = 0;
-          for (const subArray of result) {
-            for (const str of subArray) {
-              this.files[idx].resultName = str;
+          const outerLen = result.length;
+          for (let i = 0; i < outerLen; i++) {
+            const inner = result[i];
+            const innerLen = inner.length;
+            for (let j = 0; j < innerLen; j++) {
+              files[idx].resultName = inner[j];
               idx++;
             }
           }
@@ -56,17 +69,22 @@ export class meowHonk {
       })
   }
 
-  async submitRename(callback: (data: number) => void) {
+  async submitRename(callback: (data: number) => void): Promise<submitRenameResult> {
     // Keep names latest
     if (!this.isNamesReady) {
-      return submitRenameResult.WAITING_FOR_NAMES;
+      return { status: submitRenameStatus.WAITING_FOR_NAMES };
     } else {
       await this.requestRefresh();
     }
 
     // Check
-    if (hasDuplicateResultName(this.files)) {
-      return submitRenameResult.DUPLICATED_NAME;
+    const h = hasDuplicateResultName(this.files);
+    if (h) {
+      this.duplicatedNames = h;
+      meow(`hasDuplicateResultName(this.files) = ${h}`, 'submitRename][meowHonk', meowLevel.INFO);
+      return { status: submitRenameStatus.DUPLICATED_NAME, duplicatedNames: h };
+    } else {
+      this.duplicatedNames = [];
     }
 
     // Authorization
@@ -92,9 +110,6 @@ export class meowHonk {
         await fileIo.rename(f.path, tempNewFilePath);
         f.path = tempNewFilePath;
         // f.originalFullName = f.resultName;
-        if (index % 20 == 0) {
-          callback(index / this.files.length / 2);
-        }
       } catch (e) {
         meow(`fileIo.renameSync("${f.path}", "${tempNewFilePath}") Failed: ${e}`, 'submitRename][pre', meowLevel.ERROR);
         if ((e as BusinessError).code == 13900001) {
@@ -102,6 +117,9 @@ export class meowHonk {
         } else {
           f.operationStatus = meowFileStatus.ERROR;
         }
+      }
+      if (index % 20 == 0) {
+        callback(index / this.files.length / 2);
       }
     }
 
@@ -115,9 +133,6 @@ export class meowHonk {
         f.path = newFilePath;
         f.originalFullName = f.resultName;
         f.operationStatus = meowFileStatus.SUCCESS;
-        if (index % 20 == 0) {
-          callback((1 + index / this.files.length) / 2);
-        }
       } catch (e) {
         meow(`fileIo.renameSync("${f.path}", "${newFilePath}") Failed: ${e}`, 'submitRename', meowLevel.ERROR);
         if ((e as BusinessError).code == 13900001) {
@@ -126,28 +141,35 @@ export class meowHonk {
           f.operationStatus = meowFileStatus.ERROR;
         }
       }
+      if (index % 20 == 0) {
+        callback((1 + index / this.files.length) / 2);
+      }
     }
 
     callback(1);
 
     this.requestRefresh();
-    return submitRenameResult.SUCCEED;
+    return { status: submitRenameStatus.SUCCEED };
   }
 
   addFiles(newPaths: string[]) {
     // Create a Set of existing paths for fast duplicate checking
     const existingPaths = new Set(this.files.map(file => file.path));
     const filesToAdd: meowFile[] = [];
+    const pureFilesToAdd: meowFile[] = [];
 
     for (const filePath of newPaths) {
       if (!existingPaths.has(filePath)) {
-        filesToAdd.push(new meowFile(filePath));
+        let f = new meowFile(filePath)
+        filesToAdd.push(f);
+        pureFilesToAdd.push(purifyObject(f) as meowFile);
         existingPaths.add(filePath); // prevent duplicates within newPaths
       }
     }
 
     if (filesToAdd.length > 0) {
       this.files.push(...filesToAdd);
+      this.pureFiles.push(...pureFilesToAdd);
       this.requestRefresh(); // only refresh when changes occur
     }
   }
@@ -204,21 +226,20 @@ export function buildOneFileName(f: meowFile, fileIdx: number, blocks: meowNameB
           // meow(`const formatted = "${thisPart}".replace(new RegExp("${exp}", "${sign}"), "${b.regexReplacePattern}"); Result is ${formatted}`, 'buildOneFileName', meowLevel.INFO);
         }
         // meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Result is ${matchResult}`, 'buildOneFileName', meowLevel.INFO);
-
       } catch (e) {
         meow(`const matchResult = "${f.originalFullName}".match(new RegExp("${exp}", "${sign}")); Failed: ${e}`, 'buildOneFileName', meowLevel.WARN);
       }
     } else if (b.type == meowBlockType.MTIME) {
-      const d = new Date(f.mtime * 1000);
+      const d = new Date(f.mtime);
       thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     } else if (b.type == meowBlockType.CTIME) {
-      const d = new Date(f.ctime * 1000);
+      const d = new Date(f.ctime);
       thisPart = timeFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     } else if (b.type == meowBlockType.MDATE) {
-      const d = new Date(f.mtime * 1000);
+      const d = new Date(f.mtime);
       thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     } else if (b.type == meowBlockType.CDATE) {
-      const d = new Date(f.ctime * 1000);
+      const d = new Date(f.ctime);
       thisPart = dateFormatter(d, b.dateTimeCustomFormat, b.textContent, b.dateFixedLength);
     }
     // Text case
@@ -231,19 +252,31 @@ export function buildOneFileName(f: meowFile, fileIdx: number, blocks: meowNameB
 /**
  * 检测 meowFile 数组中是否有重复的 resultName
  * @param arr - meowFile 对象数组
- * @returns 存在重复的 resultName 返回 true，否则返回 false
- * @author DeepSeek Web @ Feb 23 2026
+ * @returns 存在重复的 resultName 返回 那个 name 的下标[]，否则返回 undefined
+ * @author DeepSeek Web @ Feb 27 2026
  */
-function hasDuplicateResultName(arr: meowFile[]): boolean {
-  const seen = new Set<string>();
-  for (const item of arr) {
-    if (seen.has(item.resultName)) {
-      return true; // 发现重复 resultName
+function hasDuplicateResultName(arr: meowFile[]) {
+  const indexMap = new Map<string, number[]>();
+  for (let i = 0; i < arr.length; i++) {
+    const name = arr[i].resultName;
+    if (!indexMap.has(name)) {
+      indexMap.set(name, []);
     }
-    seen.add(item.resultName);
+    indexMap.get(name)!.push(i);
   }
-  return false;
+
+  const duplicateGroups: number[][] = [];
+  for (const indices of indexMap.values()) {
+    if (indices.length > 1) {
+      duplicateGroups.push(indices);
+    }
+  }
+
+  return duplicateGroups.length > 0 ? duplicateGroups : undefined;
 }
+
+// 示例输入: [{resultName:'a'},{resultName:'b'},{resultName:'a'},{resultName:'b'}]
+// 返回: [[0,2], [1,3]]
 
 /**
  * 根据 folderPath 去重，返回新的不重复数组

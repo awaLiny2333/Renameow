@@ -267,6 +267,10 @@
     {
       "name": "fail_waiting_for_names",
       "value": "Failed: Please wait for a while as names are being processed..."
+    },
+    {
+      "name": "duplicated_names",
+      "value": "Duplicated Names"
     }
   ]
 }

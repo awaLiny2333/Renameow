@@ -1,6 +1,6 @@
-import lazy { defaultRoundedRadius, meowAvoid, meowFreeWindowModeStatus, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
+import lazy { defaultAnima, defaultMenuItemRadius, defaultRoundedRadius, meowAvoid, meowFreeWindowModeStatus, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
 import { AppStorageV2 } from '@kit.ArkUI';
-import lazy { meowHonk, submitRenameResult } from '../hosts/meowHonk';
+import lazy { meowHonk, submitRenameStatus } from '../hosts/meowHonk';
 import lazy NameBuilder from '../components/NameBuilder';
 import lazy FilesList from '../components/FilesList';
 import lazy { resource2String } from '../catstypicalframework/utils/resource';
@@ -10,6 +10,8 @@ import { common } from '@kit.AbilityKit';
 import openLink from '../catstypicalframework/utils/jumps';
 import { meow, meowLevel } from '../catstypicalframework/utils/catsLogger';
 import { uniformDataStruct, uniformTypeDescriptor } from '@kit.ArkData';
+import menuButton from '../components/MenuButton';
+import menuTitle from '../components/MenuTitle';
 
 @Entry
 @ComponentV2
@@ -22,6 +24,9 @@ struct Index {
   @Local render: boolean = false;
   @Local picking: boolean | undefined = undefined;
   @Local progress: string = '';
+  @Local isDuplicatedNamesMenu: boolean = false;
+  @Local highlightItemIdx: number = -1;
+  scroller: Scroller = new Scroller();
   // Runtime
   @Local renaming: boolean = false;
   context: Context = this.getUIContext().getHostContext()!;
@@ -29,7 +34,7 @@ struct Index {
   build() {
     Stack() {
       if (this.render) {
-        FilesList()
+        FilesList({ scroller: this.scroller, highlightItemIdx: this.highlightItemIdx })
           .linearGradientBlur(this.picking === undefined ? 0 : 30, {
             fractionStops: [
               [1, 0],
@@ -59,6 +64,7 @@ struct Index {
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
                   this.myMeowHonk.files = [];
+                  this.myMeowHonk.pureFiles = [];
                 })
 
               Button(`󰀓 ${resource2String($r('app.string.rename'), this.context)} (${this.myMeowHonk.files.length}${this.progress})`)
@@ -66,17 +72,18 @@ struct Index {
                 .backgroundColor($r('app.color.meow_brand'))
                 .onClick(() => {
                   this.renaming = true;
+                  this.highlightItemIdx = -1;
                   this.myMeowHonk.submitRename((progress) => {
                     this.progress = ', ' + (progress * 100).toFixed(2) + '%';
                   })
                     .then((result) => {
                       this.renaming = false;
-                      if (result == submitRenameResult.SUCCEED) {
+                      if (result.status == submitRenameStatus.SUCCEED) {
                         // OK
                         this.toast(`${resource2String($r('app.string.executed'), this.context)}`);
-                      } else if (result == submitRenameResult.DUPLICATED_NAME) {
+                      } else if (result.status == submitRenameStatus.DUPLICATED_NAME) {
                         this.toast($r('app.string.fail_duplicated'));
-                      } else if (result == submitRenameResult.WAITING_FOR_NAMES) {
+                      } else if (result.status == submitRenameStatus.WAITING_FOR_NAMES) {
                         this.toast($r('app.string.fail_waiting_for_names'));
                       }
                       // Refresh blur
@@ -84,6 +91,25 @@ struct Index {
                       this.picking = false;
                     })
                 })
+
+              if (this.myMeowHonk.duplicatedNames.length > 0) {
+                Button(`󰄉 ${resource2String($r('app.string.duplicated_names'), this.context)}`)
+                  .brightness(this.isDuplicatedNamesMenu ? 1.1 : 1)
+                  .border({ width: this.isDuplicatedNamesMenu ? 2 : 0, color: $r('app.color.button_border') })
+                  .animation(defaultAnima)
+                  .backgroundColor($r('app.color.meow_brand'))
+                  .onClick(() => {
+                    this.isDuplicatedNamesMenu = false;
+                    setTimeout(() => {
+                      this.isDuplicatedNamesMenu = true;
+                    }, 10)
+                  })
+                  .bindContextMenu(this.isDuplicatedNamesMenu, this.duplicatedNamesMenu(), {
+                    aboutToDisappear: () => {
+                      this.isDuplicatedNamesMenu = false;
+                    }
+                  })
+              }
 
               Button(`󰓞 ${resource2String($r('app.string.privacy_policy'), this.context)}`)
                 .backgroundColor($r('app.color.meow_brand'))
@@ -183,12 +209,42 @@ struct Index {
     this.picking = false;
   }
 
-  // @Monitor('myMeowFreeWindowModeStatus.onFocus')
-  // comeBack() {
-  //   if (this.myMeowFreeWindowModeStatus.onFocus) {
-  //     setTimeout(() => {
-  //       this.myMeowHonk.requestRefresh();
-  //     }, 100)
-  //   }
-  // }
+  @Builder
+  duplicatedNamesMenu() {
+    List({ space: 5 }) {
+      Repeat<number[]>(this.myMeowHonk.duplicatedNames)
+        .each((item: RepeatItem<number[]>) => {
+          ListItemGroup({ header: this.itemHead(this.myMeowHonk.files[item.item[0]].resultName) }) {
+            Repeat<number>(item.item)
+              .each((item: RepeatItem<number>) => {
+                ListItem() {
+                  menuButton({
+                    text: `${this.myMeowHonk.files[item.item].originalFullName}`, onClickAction: () => {
+                      this.scroller.scrollToIndex(item.item - 3);
+                      this.highlightItemIdx = item.item;
+                    }
+                  })
+                }
+              })
+              .virtualScroll()
+          }
+        })
+        .virtualScroll()
+    }
+    .sticky(StickyStyle.Header)
+    .width(this.myMeowLayout.width * 0.5)
+    .height(this.myMeowLayout.height * 0.8)
+  }
+
+  @Builder
+  itemHead(text: ResourceStr) {
+    menuTitle({ title: text })
+      .width('100%')
+      .borderRadius(defaultMenuItemRadius)
+      .borderWidth(1)
+      .borderColor($r('sys.color.icon_fourth'))
+      // .shadow(ShadowStyle.OUTER_DEFAULT_SM)
+      .backgroundEffect({ radius: 30, color: $r('app.color.blur_background') })
+      .margin({ bottom: 5 })
+  }
 }

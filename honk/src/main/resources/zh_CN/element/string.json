@@ -267,6 +267,10 @@
     {
       "name": "fail_waiting_for_names",
       "value": "失败：请稍候，文件名处理中……"
+    },
+    {
+      "name": "duplicated_names",
+      "value": "命名重复冲突"
     }
   ]
 }

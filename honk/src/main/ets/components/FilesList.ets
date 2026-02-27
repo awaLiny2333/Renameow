@@ -1,6 +1,6 @@
 import { AppStorageV2, LengthMetrics } from '@kit.ArkUI';
 import { meowHonk } from '../hosts/meowHonk';
-import { defaultRoundedRadius, meowAvoid, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
+import { defaultAnima, defaultRoundedRadius, meowAvoid, meowLayoutModeStatus } from '../catstypicalframework/utils/ui';
 import { meowFile, meowFileStatus } from '../hosts/meowFile';
 import { showInFiles } from '../catstypicalframework/utils/storage';
 import { common } from '@kit.AbilityKit';
@@ -10,11 +10,13 @@ struct FilesList {
   @Local myMeowAvoid: meowAvoid = AppStorageV2.connect<meowAvoid>(meowAvoid)!;
   @Local myMeowLayout: meowLayoutModeStatus = AppStorageV2.connect<meowLayoutModeStatus>(meowLayoutModeStatus)!;
   @Local myMeowHonk: meowHonk = AppStorageV2.connect<meowHonk>(meowHonk, 'meowHonk', () => new meowHonk())!;
+  @Param @Require scroller: Scroller;
+  @Param @Require highlightItemIdx: number;
   // Runtime
   context: Context = this.getUIContext().getHostContext()!;
 
   build() {
-    List({ space: 8 }) {
+    List({ space: 8, scroller: this.scroller }) {
       ListItem().height(this.myMeowAvoid.top + 125 + 10)
 
       Repeat<meowFile>(this.myMeowHonk.files)
@@ -22,6 +24,11 @@ struct FilesList {
           ListItem() {
             FileItem({ fItem: obj.item })
           }
+          .borderRadius(defaultRoundedRadius + (this.highlightItemIdx == obj.index ? 3 : 0))
+          .borderWidth(this.highlightItemIdx == obj.index ? 3 : 0)
+          .animation(defaultAnima)
+          .clip(true)
+          .borderColor($r('app.color.button_border'))
           .swipeAction({
             end: {
               builder: () => {
@@ -37,6 +44,8 @@ struct FilesList {
         .onMove((from: number, to: number) => {
           let tmp = this.myMeowHonk.files.splice(from, 1);
           this.myMeowHonk.files.splice(to, 0, tmp[0]);
+          let pureTmp = this.myMeowHonk.pureFiles.splice(from, 1);
+          this.myMeowHonk.pureFiles.splice(to, 0, pureTmp[0]);
           this.myMeowHonk.requestRefresh();
         })
 
@@ -58,6 +67,7 @@ struct FilesList {
         .height('100%')
         .onClick(() => {
           this.myMeowHonk.files.splice(idx, 1);
+          this.myMeowHonk.pureFiles.splice(idx, 1);
           this.myMeowHonk.requestRefresh();
         })
         .hoverEffect(HoverEffect.Highlight)
@@ -122,8 +132,6 @@ struct FileItem {
     .borderWidth(1)
     .borderColor($r('sys.color.icon_fourth'))
     .backgroundColor($r('app.color.blur_background'))
-
-    // .shadow(ShadowStyle.OUTER_DEFAULT_SM)
   }
 }
 

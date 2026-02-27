@@ -24,7 +24,7 @@ export async function realRefreshAsync(files: meowFile[], blocks: meowNameBlock[
 
   if (totalLength < 200) {
     // One task
-    let task: taskpool.Task = new taskpool.Task(realRefreshExt, purifyObject(files), blocks, 0);
+    let task: taskpool.Task = new taskpool.Task(realRefreshExt, files, blocks, 0);
     try {
       return [await taskpool.execute(task) as string[]];
     } catch (e) {
@@ -39,9 +39,11 @@ export async function realRefreshAsync(files: meowFile[], blocks: meowNameBlock[
     try {
       const t0 = Date.now();
       for (let idx = 0; idx < groupCount - 1; idx++) {
-        group.addTask(realRefreshExt, purifyObject(files.slice(idx * groupSize, (idx + 1) * groupSize)), blocks, idx * groupSize);
+        let part = files.slice(idx * groupSize, (idx + 1) * groupSize);
+        group.addTask(realRefreshExt, part, blocks, idx * groupSize);
       }
-      group.addTask(realRefreshExt, purifyObject(files.slice((groupCount - 1) * groupSize)), blocks, (groupCount - 1) * groupSize);
+      let part = files.slice((groupCount - 1) * groupSize)
+      group.addTask(realRefreshExt, part, blocks, (groupCount - 1) * groupSize);
       let groupResult = await taskpool.execute(group) as string[][];
       meow(`Taskgroup! (${Date.now() - t0} ms)`, 'fileNameBuilder][realRefreshAsync', meowLevel.INFO);
       return groupResult;
@@ -53,6 +55,6 @@ export async function realRefreshAsync(files: meowFile[], blocks: meowNameBlock[
   return undefined;
 }
 
-function purifyObject(obj: object): object {
+export function purifyObject(obj: object): object {
   return JSON.parse(JSON.stringify(obj).replace(/__ob_/g, ''));
 }

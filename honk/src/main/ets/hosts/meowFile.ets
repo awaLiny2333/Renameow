@@ -51,8 +51,8 @@ export class meowFile {
     try {
       const fileStat = fileIo.statSync(path);
       this.size = fileStat.size;
-      this.ctime = fileStat.ctime;
-      this.mtime = fileStat.mtime;
+      this.ctime = fileStat.ctimeNs ? Number(fileStat.ctimeNs / 1000000n) : fileStat.ctime * 1000;
+      this.mtime = fileStat.mtimeNs ? Number(fileStat.mtimeNs / 1000000n) : fileStat.mtime * 1000;
     } catch (e) {
       meow(`const fileStat = fileIo.statSync(path); Failed: ${e}`, 'meowFile', meowLevel.ERROR);
     }

@@ -3,6 +3,8 @@ import { meowBlockType, meowCaseMode, meowDataMode, meowNameBlock } from '../hos
 import { AppStorageV2 } from '@kit.ArkUI';
 import { defaultInnerRadius, defaultMenuItemRadius, defaultRoundedRadius } from '../catstypicalframework/utils/ui';
 import { resource2String } from '../catstypicalframework/utils/resource';
+import menuButton from './MenuButton';
+import menuTitle from './MenuTitle';
 
 @ComponentV2
 struct NameBuilder {
@@ -171,7 +173,7 @@ struct NameBlock {
         Text(`󰄳`)
         meowTextInput({
           text: this.obj.item.textContent,
-          placeholder: $r('app.string.block_text_placeholder'), onClickAction: (e) => {
+          placeholder: $r('app.string.block_text_placeholder'), onChangeAction: (e) => {
             this.obj.item.textContent = e;
             this.myMeowHonk.requestRefresh();
           }
@@ -183,7 +185,7 @@ struct NameBlock {
           text: this.obj.item.indexStart.toString(),
           inType: InputType.NUMBER_DECIMAL,
           placeholder: $r('app.string.block_index_start'),
-          onClickAction: (e) => {
+          onChangeAction: (e) => {
             let n = e ? Number(e) : 0;
             this.obj.item.indexStart = n;
             this.myMeowHonk.requestRefresh();
@@ -193,7 +195,7 @@ struct NameBlock {
           text: this.obj.item.indexStepLength.toString(),
           inType: InputType.NUMBER_DECIMAL,
           placeholder: $r('app.string.block_index_step'),
-          onClickAction: (e) => {
+          onChangeAction: (e) => {
             let n = e ? Number(e) : 0;
             this.obj.item.indexStepLength = n;
             this.myMeowHonk.requestRefresh();
@@ -209,7 +211,7 @@ struct NameBlock {
           text: this.obj.item.dataDecimalPlaces.toString(),
           inType: InputType.Number,
           placeholder: $r('app.string.decimal_places'),
-          onClickAction: (e) => {
+          onChangeAction: (e) => {
             let n = e ? Number(e) : 2;
             if (n < 0) {
               n = 0;
@@ -220,7 +222,7 @@ struct NameBlock {
         })
         meowTextInput({
           text: this.obj.item.connector,
-          placeholder: $r('app.string.connector_placeholder'), onClickAction: (e) => {
+          placeholder: $r('app.string.connector_placeholder'), onChangeAction: (e) => {
             this.obj.item.connector = e;
             this.myMeowHonk.requestRefresh();
           }
@@ -231,7 +233,7 @@ struct NameBlock {
         Text('/')
         meowTextInput({
           text: this.obj.item.textContent,
-          placeholder: $r('app.string.block_regex_placeholder'), onClickAction: (e) => {
+          placeholder: $r('app.string.block_regex_placeholder'), onChangeAction: (e) => {
             this.obj.item.textContent = e;
             this.myMeowHonk.requestRefresh();
           }
@@ -239,7 +241,7 @@ struct NameBlock {
         Text('/')
         meowTextInput({
           text: this.obj.item.regexSign,
-          placeholder: $r('app.string.block_regex_sign_placeholder'), onClickAction: (e) => {
+          placeholder: $r('app.string.block_regex_sign_placeholder'), onChangeAction: (e) => {
             this.obj.item.regexSign = e;
             this.myMeowHonk.requestRefresh();
           }
@@ -248,7 +250,7 @@ struct NameBlock {
           Text(`${resource2String($r('app.string.block_regex_replace'), this.context)}`)
           meowTextInput({
             text: this.obj.item.regexReplacePattern,
-            placeholder: $r('app.string.block_regex_replace_placeholder'), onClickAction: (e) => {
+            placeholder: $r('app.string.block_regex_replace_placeholder'), onChangeAction: (e) => {
               this.obj.item.regexReplacePattern = e;
               this.myMeowHonk.requestRefresh();
             }
@@ -268,7 +270,7 @@ struct NameBlock {
         meowTextInput({
           text: this.obj.item.textContent,
           placeholder: (meowNameBlock.dateTypes.includes(this.obj.item.type) ? $r('app.string.block_date_custom_builder_placeholder') : $r('app.string.block_time_custom_builder_placeholder')),
-          onClickAction: (e) => {
+          onChangeAction: (e) => {
             this.obj.item.textContent = e;
             this.myMeowHonk.requestRefresh();
           }
@@ -298,7 +300,6 @@ struct NameBlock {
       aboutToDisappear: () => {
         this.isMenu = false;
       },
-      hapticFeedbackMode: HapticFeedbackMode.ENABLED
     })
 
   }
@@ -441,26 +442,8 @@ struct NameBlock {
 export default NameBuilder;
 
 @ComponentV2
-struct menuButton {
-  @Param @Require onClickAction: () => void;
-  @Param @Require text: string;
-
-  build() {
-    Text(this.text)
-      .onClick(() => {
-        if (this.onClickAction) {
-          this.onClickAction();
-        }
-      })
-      .padding(8)
-      .hoverEffect(HoverEffect.Highlight)
-      .borderRadius(defaultMenuItemRadius)
-  }
-}
-
-@ComponentV2
 struct meowTextInput {
-  @Param @Require onClickAction: (e: string) => void;
+  @Param @Require onChangeAction: (e: string) => void;
   @Param @Require placeholder: ResourceStr;
   @Param text: string = '';
   @Param @Once inType: InputType = InputType.Normal;
@@ -468,8 +451,8 @@ struct meowTextInput {
   build() {
     TextInput({ text: this.text, placeholder: this.placeholder })
       .onChange((e) => {
-        if (this.onClickAction) {
-          this.onClickAction(e);
+        if (this.onChangeAction) {
+          this.onChangeAction(e);
         }
       })
       .type(this.inType)
@@ -480,17 +463,5 @@ struct meowTextInput {
       .borderRadius(5)
       .padding(defaultCompactInputPadding)
       .width('auto')
-  }
-}
-
-@ComponentV2
-struct menuTitle {
-  @Param @Require title: ResourceStr;
-
-  build() {
-    Text(this.title)
-      .fontWeight(FontWeight.Bolder)
-      .opacity(0.4)
-      .padding(8)
   }
 }
