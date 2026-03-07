@@ -5,8 +5,8 @@
     "description": "$string:module_desc",
     "mainElement": "HonkAbility",
     "deviceTypes": [
-//      "phone",
-//      "tablet",
+      "phone",
+      "tablet",
       "2in1"
     ],
     "deliveryWithInstall": true,
@@ -17,8 +17,8 @@
         "name": "HonkAbility",
         "srcEntry": "./ets/honkability/HonkAbility.ets",
         "description": "$string:HonkAbility_desc",
-        "icon": "$media:layered_image",
-        "label": "$string:HonkAbility_label",
+        // "icon": "$media:layered_image",
+        // "label": "$string:HonkAbility_label",
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
         "orientation": "auto_rotation_restricted",
@@ -49,17 +49,17 @@
         ]
       }
     ],
-//    "requestPermissions": [
-//      {
-//        "name": "ohos.permission.FILE_ACCESS_PERSIST",
-//        "reason": "$string:permission_reason_FILE_ACCESS_PERSIST",
-//        "usedScene": {
-//          "when": "inuse",
-//          "abilities": [
-//            "HonkAbility"
-//          ]
-//        }
-//      }
-//    ]
+     //    "requestPermissions": [
+     //      {
+     //        "name": "ohos.permission.FILE_ACCESS_PERSIST",
+     //        "reason": "$string:permission_reason_FILE_ACCESS_PERSIST",
+     //        "usedScene": {
+     //          "when": "inuse",
+     //          "abilities": [
+     //            "HonkAbility"
+     //          ]
+     //        }
+     //      }
+     //    ]
   }
 }
