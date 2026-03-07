@@ -70,6 +70,8 @@ export const defaultRoundedRadius: number = deviceInfo.deviceType == deviceInfo.
 
 export const defaultInnerRadius: number = deviceInfo.deviceType == deviceInfo.DeviceTypes.TYPE_2IN1 ? 8 : 20;
 
+export const defaultButtonPadding: number = deviceInfo.deviceType == deviceInfo.DeviceTypes.TYPE_2IN1 ? 8 : 14;
+
 export const defaultMenuItemRadius: number = deviceInfo.deviceType == deviceInfo.DeviceTypes.TYPE_2IN1 ? 5 : 18;
 
 // Decor (Free window mode)

@@ -1,7 +1,7 @@
 import { meowHonk } from '../hosts/meowHonk';
 import { meowBlockType, meowCaseMode, meowDataMode, meowNameBlock } from '../hosts/meowNameBlock';
 import { AppStorageV2 } from '@kit.ArkUI';
-import { defaultInnerRadius, defaultMenuItemRadius, defaultRoundedRadius } from '../catstypicalframework/utils/ui';
+import { defaultButtonPadding, defaultInnerRadius, defaultMenuItemRadius, defaultRoundedRadius } from '../catstypicalframework/utils/ui';
 import { resource2String } from '../catstypicalframework/utils/resource';
 import menuButton from './MenuButton';
 import menuTitle from './MenuTitle';
@@ -277,7 +277,7 @@ struct NameBlock {
         })
       }
     }
-    .padding({ left: 7, right: 7 })
+    .padding({ left: defaultButtonPadding, right: defaultButtonPadding })
     .height(40)
     .hoverEffect(HoverEffect.Highlight)
     .backgroundColor(this.obj.item.type == meowBlockType.TEXT ? $r('app.color.blur_background') : $r('app.color.meow_sub'))

@@ -25,12 +25,6 @@
   "targets": [
     {
       "name": "default",
-      "runtimeOS": "HarmonyOS",
-      "config": {
-        "deviceType": [
-          "2in1"
-        ]
-      }
     },
     {
       "name": "ohosTest"
