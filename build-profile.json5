@@ -4,13 +4,13 @@
       {
         "name": "default",
         "material": {
-          "storePassword": "00000020CEE939B574F9A4462FEB04A1D9975E41B6342B65454AEF80D33538032879CEA9C857F9DDBD89C0296DA31C61",
-          "certpath": "/storage/Users/currentUser/appdata/el2/base/com.huawei.devecostudio/files/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.cer",
+          "storePassword": "00000020A08E70AE6092675828F265A7636E13684433F3C0B69DE6A90A6CDEE4C21ABEBBD96F80EC0F729B66FBA17619",
+          "certpath": "/storage/Users/currentUser/Documents/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "00000020CEE939B574F9A4462FEB04A1D9975E41B6342B65454AEF80D33538032879CEA9C857F9DDBD89C0296DA31C61",
-          "profile": "/storage/Users/currentUser/appdata/el2/base/com.huawei.devecostudio/files/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.p7b",
+          "keyPassword": "00000020A08E70AE6092675828F265A7636E13684433F3C0B69DE6A90A6CDEE4C21ABEBBD96F80EC0F729B66FBA17619",
+          "profile": "/storage/Users/currentUser/Documents/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "/storage/Users/currentUser/appdata/el2/base/com.huawei.devecostudio/files/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.p12"
+          "storeFile": "/storage/Users/currentUser/Documents/ohos/config/default_Renameow2eXpfve4x9_FnNAgBFV4qccxk4iAlJD6XcDO4QCZpOKU.p12"
         },
         "type": "HarmonyOS"
       },

@@ -2,7 +2,6 @@ import lazy { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import lazy { taskpool } from '@kit.ArkTS';
 import { common, OpenLinkOptions } from '@kit.AbilityKit';
-
 export interface meowReadPickResult {
   succeed: boolean;
   sourcePaths?: string[];
@@ -55,7 +54,8 @@ export async function fileDocumentPick2Path(fileSuffixFilters: string[] = [".meo
  * @returns The uri or undefined if ran into errors.
  * */
 export async function pickDirectory(defaultDirectoryUri?: string): Promise<string | undefined> {
-  if (canIUse("SystemCapability.FileManagement.UserFileService.FolderSelection")) {
+  // if (canIUse("SystemCapability.FileManagement.UserFileService.FolderSelection")) {
+  try {
     let DocumentSelectOptions = new picker.DocumentSelectOptions();
     if (defaultDirectoryUri) {
       DocumentSelectOptions.defaultFilePathUri = defaultDirectoryUri;
@@ -70,8 +70,8 @@ export async function pickDirectory(defaultDirectoryUri?: string): Promise<strin
       console.error(`[pickDirectory] Failed! ${e}`);
       return undefined;
     }
-  } else {
-    console.error('[pickDirectory] failed. canIUse("SystemCapability.FileManagement.UserFileService.FolderSelection") is false!');
+  } catch (e) {
+    console.error(`[pickDirectory] outer failed! ${e}`);
   }
   return undefined;
 }
@@ -117,7 +117,7 @@ export async function saveHybrid(fullFilePath: string, content: string | ArrayBu
           .catch((e: BusinessError) => {
             console.error(`[saveHybrid] fileIo.close(file) file ${fullFilePath} failed: ${e}`);
           });
-      })
+      });
   } catch (e) {
     console.error(`[saveHybrid] write to file ${fullFilePath} failed: ${e}`);
     return false;
@@ -141,7 +141,7 @@ export async function fileCopy(fullSourcePath: string, fullDestPath: string, ove
     })
     .then(() => {
       return true;
-    })
+    });
 }
 
 // Read
@@ -181,7 +181,7 @@ export function readArrayBufferSync(fullFilePath: string, offset?: number, lengt
     let result = buf.slice(0, readLen);
     fileIo.close(file).catch((e: BusinessError) => {
       console.error(`[readArrayBuffer] fileIo.close(file) failed: ${e}`);
-    })
+    });
     console.info(`[readArrayBuffer] read [${fullFilePath}][${offset}, ${length}] succeed, length: ${readLen} (${Date.now() - startTime} ms)`);
     return result;
 
@@ -242,10 +242,10 @@ export function sandboxCreateDir(dirPath: string, context: Context, overwrite = 
             console.log(`[sandboxCreateDir][r] mkdirSync ${dirPath} OK.`);
           }).catch((e: BusinessError) => {
             console.error(`[sandboxCreateDir][r] mkdirSync ${dirPath} return fileIo.mkdir(fullFilePath) failed: ${e}`);
-          })
+          });
         }).catch((e: BusinessError) => {
           console.error(`[sandboxCreateDir][r] mkdirSync ${dirPath} return fileIo.rmdir(fullFilePath) failed: ${e}`);
-        })
+        });
       } else {
         console.warn(`[sandboxCreateDir][r] directory ${dirPath} exist! Returned.`);
         return;
@@ -255,11 +255,11 @@ export function sandboxCreateDir(dirPath: string, context: Context, overwrite = 
         console.log(`[sandboxCreateDir][new] mkdirSync ${dirPath} OK.`);
       }).catch((e: BusinessError) => {
         console.error(`[sandboxCreateDir][new] mkdirSync ${dirPath} return fileIo.mkdir(fullFilePath) failed: ${e}`);
-      })
+      });
     }
   }).catch((e: BusinessError) => {
     console.error(`[sandboxCreateDir] mkdirSync ${dirPath} fileIo.access(fullFilePath, fileIo.AccessModeType.EXIST) failed: ${e}`);
-  })
+  });
 }
 
 // Utils
